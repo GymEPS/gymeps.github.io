@@ -97,8 +97,8 @@ export const FAMILLES = [
     id: 'acrobaties', titre: 'Acrobaties', couleur: '#ef4444',
     resume: 'Tourner avec ou sans les mains : roue, rondade, souplesses, saut de mains, salto.',
     elements: [
-      { id: 'roue', nom: 'Roue', niv: 'D', anim: 'roue', criteres: ['Départ et réception en fente', 'Bras et jambes tendus', 'Alignement des appuis mains-pieds'], lien: ['roue', 'C'] },
-      { id: 'rondade', nom: 'Rondade', niv: 'D', anim: 'rondade', criteres: ['Départ en fente', 'Jambes tendues', 'Réception jambes serrées'], lien: ['roue', 'E'] },
+      { id: 'roue', nom: 'Roue', niv: 'C', anim: 'roue', criteres: ['Départ et réception en fente', 'Bras et jambes tendus', 'Alignement des appuis mains-pieds'], lien: ['roue', 'C'] },
+      { id: 'rondade', nom: 'Rondade', niv: 'C', anim: 'rondade', criteres: ['Départ en fente', 'Jambes tendues', 'Réception jambes serrées'], lien: ['roue', 'E'] },
       { id: 'sursaut-roue', nom: 'Sursaut + roue ou rondade', niv: 'D', anim: 'sursaut-roue', variantes: [{ nom: 'Sursaut + roue', anim: 'sursaut-roue' }, { nom: 'Sursaut + rondade', anim: 'sursaut-rondade' }], criteres: ['Départ jambes serrées fléchies', 'Grand sursaut ou 3 pas d’élan', 'Rebond avant réception'], lien: ['roue', 'F'] },
       { id: 'saut-tete', nom: 'Saut de tête', niv: 'D', anim: 'saut-tete', criteres: ['Départ et arrivée à la station debout', 'Jambes tendues et serrées'] },
       { id: 'pont-revenir', nom: 'Pont + revenir', niv: 'D', anim: 'pont-revenir', criteres: ['Départ sur le dos', 'Venir en pont', 'Bras tendus et jambe libre tendue'] },
