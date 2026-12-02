@@ -5,6 +5,7 @@ import { animDef } from './anims/index.js';
 import { buildSequence } from './anims/sequence.js';
 import { Player, thumbnail } from './engine/player.js';
 import { initAnalyse, pageAnalyse, analyseCleanup, analyseHref } from './comparer.js';
+import { initCarnet, pageConnexion, pageCarnet, pageAdmin } from './carnet.js';
 
 const app = document.getElementById('app');
 const $ = (s, r = document) => r.querySelector(s);
@@ -61,7 +62,7 @@ function pageHome() {
       <div>
         <h1>Gym EPS <span>au sol</span></h1>
         <p>Toutes les figures de gymnastique au sol, rangées par famille et par difficulté. Touche une figure pour la voir bouger en 3D, sous tous les angles, au ralenti si tu veux.</p>
-        <div class="hero-ctas"><a class="save-cta" href="#/ma-progression">✍️ Enregistrer ma progression</a><a class="save-cta an-cta" href="#/analyse">🎥 Filmer et comparer</a></div>
+        <div class="hero-ctas"><a class="save-cta" href="#/carnet/niveaux">✍️ Mes niveaux et mes fiches</a><a class="save-cta an-cta" href="#/analyse">🎥 Filmer et comparer</a></div>
         <div class="hero-stats">
           <div><b>6</b>familles</div>
           <div><b>${nEl}</b>figures</div>
@@ -331,85 +332,9 @@ function pageEnchainement(fromHash) {
 }
 
 
-// ------------------------------------------------------------------ enregistrer ma progression
-// Écriture seule dans Supabase (fonction gymeps_save) : le site ne relit jamais les résultats des élèves.
-const SUPA = { url: 'https://vvsmienmspftdzqykhnt.supabase.co', key: 'sb_publishable_D0cEBEyEtCTA6Ys1xsQKoA_-uN-BEEN' };
-async function saveProgress(prenom, nom, classe, niveaux) {
-  const r = await fetch(SUPA.url + '/rest/v1/rpc/gymeps_save', {
-    method: 'POST',
-    headers: { apikey: SUPA.key, Authorization: 'Bearer ' + SUPA.key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_prenom: prenom, p_nom: nom, p_classe: classe, p_niveaux: niveaux }),
-  });
-  if (!r.ok) throw new Error((await r.text()).slice(0, 200));
-  return r.json();
-}
-
-// les 6 familles de l'accueil, niveaux A → E présents dans chaque famille
-const PROG_CATS = FAMILLES.map(f => ({
-  id: f.id, titre: f.titre, couleur: f.couleur,
-  niveaux: Object.keys(NIVEAUX).filter(n => f.elements.some(e => e.niv === n)).map(n => ({
-    niv: n, nom: `${NIVEAUX[n].nom} (${f.elements.filter(e => e.niv === n).map(e => e.nom).join(', ')})` })),
-}));
-
-function pageMaProgression() {
-  setAccent('#22c55e');
-  app.innerHTML = `
-    <nav class="crumbs page-enter"><a href="#/">Accueil</a> › <span>Enregistrer ma progression</span></nav>
-    <div class="page-head page-enter"><div><h1>Enregistrer ma <em>progression</em></h1>
-      <p>Écris ton prénom et ton nom, puis, pour chaque famille, le <b>plus haut niveau validé aujourd’hui par ton professeur</b>. Laisse « Pas de changement » si tu n’as rien validé de nouveau : ton ancien résultat est gardé.</p></div></div>
-    <form class="prog-form page-enter" id="prog-form" autocomplete="off">
-      <div class="panel prog-who">
-        <label><span>Prénom</span><input name="prenom" required maxlength="40" autocomplete="off"></label>
-        <label><span>Nom de famille</span><input name="nom" required maxlength="40" autocomplete="off"></label>
-        <label><span>Classe <small class="muted">(facultatif)</small></span><input name="classe" maxlength="20" placeholder="ex. 4eB" autocomplete="off"></label>
-      </div>
-      <div class="prog-themes">
-        ${PROG_CATS.map(t => `
-          <div class="panel prog-theme" style="--fc:${t.couleur}">
-            <h2>${esc(t.titre)}</h2>
-            <p class="muted">Difficulté de l’élément le plus dur réussi</p>
-            <div class="prog-levels" role="radiogroup" aria-label="${esc(t.titre)}">
-              <label class="lv-opt none"><input type="radio" name="t-${t.id}" value="" checked><span>Pas de changement</span></label>
-              ${t.niveaux.map(n => `<label class="lv-opt" title="${esc(n.nom)}"><input type="radio" name="t-${t.id}" value="${n.niv}"><span style="--lc:${LEVEL_COLORS[n.niv]}">${n.niv}</span></label>`).join('')}
-            </div>
-            <p class="lv-name muted" data-t="${t.id}">&nbsp;</p>
-          </div>`).join('')}
-      </div>
-      <div class="prog-send">
-        <button type="submit" class="seq-go" style="--fc:#22c55e">Enregistrer</button>
-        <p class="muted" id="prog-msg" role="status"></p>
-      </div>
-    </form>`;
-  const form = $('#prog-form');
-  form.querySelectorAll('input[type=radio]').forEach(r => (r.onchange = () => {
-    const tid = r.name.slice(2);
-    const t = PROG_CATS.find(x => x.id === tid);
-    const n = t.niveaux.find(x => x.niv === r.value);
-    form.querySelector(`.lv-name[data-t="${tid}"]`).textContent = n ? `Niveau ${n.niv} : ${n.nom}` : ' ';
-  }));
-  form.onsubmit = async e => {
-    e.preventDefault();
-    const fd = new FormData(form);
-    const prenom = (fd.get('prenom') || '').trim(), nom = (fd.get('nom') || '').trim(), classe = (fd.get('classe') || '').trim();
-    const niveaux = {};
-    for (const t of PROG_CATS) { const v = fd.get('t-' + t.id); if (v) niveaux[t.id] = v; }
-    const msg = $('#prog-msg');
-    if (!prenom || !nom) { msg.textContent = 'Écris ton prénom et ton nom.'; return; }
-    if (!Object.keys(niveaux).length && !confirm('Tu n’as choisi aucun niveau. Enregistrer quand même ton nom ?')) return;
-    const btn = form.querySelector('button[type=submit]');
-    btn.disabled = true; msg.textContent = 'Enregistrement…';
-    try {
-      await saveProgress(prenom, nom, classe, niveaux);
-      app.innerHTML = `<div class="page-head page-enter" style="margin-top:30px"><div><h1>C’est <em>enregistré</em> ✅</h1>
-        <p>Merci ${esc(prenom)} ! ${Object.keys(niveaux).length ? `Niveaux envoyés : ${PROG_CATS.filter(t => niveaux[t.id]).map(t => `${esc(t.titre)} → <b>${niveaux[t.id]}</b>`).join(' · ')}.` : ''}</p>
-        <p><a class="chip" href="#/">Retour à l’accueil</a> <a class="chip" href="#/ma-progression">Enregistrer un autre élève</a></p></div></div>`;
-    } catch (err) {
-      btn.disabled = false;
-      msg.textContent = 'Impossible d’enregistrer pour l’instant (pas de connexion ?). Réessaie dans un moment.';
-      console.error(err);
-    }
-  };
-}
+// ------------------------------------------------------------------ comptes élèves
+// « Enregistrer ma progression » sans compte est remplacé (02/12/2026) par les comptes (js/carnet.js) :
+// niveaux des 6 familles, fiches, espace professeur avec le tableau de réussite.
 
 function pageNotFound() {
   setAccent('#22d3ee');
@@ -421,7 +346,7 @@ function route() {
   cleanup();
   const h = location.hash.replace(/^#\/?/, '').split('#')[0];
   const [a, b, c] = h.split('/');
-  document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('on', (x.dataset.nav === 'home' && (!a || a === 'famille' || a === 'element')) || x.dataset.nav === a));
+  document.querySelectorAll('[data-nav]').forEach(x => x.classList.toggle('on', (x.dataset.nav === 'home' && (!a || a === 'famille' || a === 'element')) || x.dataset.nav === a || (x.dataset.nav === 'carnet' && (a === 'connexion' || a === 'admin'))));
   if (!a) pageHome();
   else if (a === 'famille') pageFamille(b, c);
   else if (a === 'element') pageElement(b);
@@ -432,11 +357,14 @@ function route() {
   }
   else if (a === 'securite') pageSecurite();
   else if (a === 'enchainement') pageEnchainement(b);
-  else if (a === 'ma-progression') pageMaProgression();
+  else if (a === 'ma-progression') return location.replace('#/carnet/niveaux');   // ancien formulaire sans compte
+  else if (a === 'connexion') pageConnexion();
+  else if (a === 'carnet') pageCarnet(b, c);
+  else if (a === 'admin') pageAdmin(b, c);
   else if (a === 'analyse') pageAnalyse(b, c, h.split('/')[3]);
   else pageNotFound();
-  setFab(analyseHref(a, b, c), a === 'analyse' || a === 'ma-progression');
-  const titles = { famille: FAMILLES.find(f => f.id === b)?.titre, element: elById(b)?.nom, securite: 'Sécurité', enchainement: 'Mon enchaînement', 'ma-progression': 'Enregistrer ma progression', analyse: 'Filmer et comparer' };
+  setFab(analyseHref(a, b, c), ['analyse', 'connexion', 'carnet', 'admin'].includes(a));
+  const titles = { famille: FAMILLES.find(f => f.id === b)?.titre, element: elById(b)?.nom, securite: 'Sécurité', enchainement: 'Mon enchaînement', connexion: 'Connexion', carnet: 'Mon compte', admin: 'Espace professeur', analyse: 'Filmer et comparer' };
   document.title = (titles[a] ? titles[a] + ' · ' : '') + 'Gym EPS';
   if (!location.hash.includes('#validation')) window.scrollTo(0, 0);
   app.focus({ preventScroll: true });
@@ -446,6 +374,7 @@ const fab = $('.fab-analyse');
 function setFab(href, hide) { if (!fab) return; if (href) fab.href = href; if (hide !== undefined) fab.hidden = hide; }
 initAnalyse({ app, $, esc, elById, FAMILLES, NIVEAUX, LEVEL_COLORS, lvlTag, setAccent, lazyThumbs, mountPlayer, pageNotFound,
   resetPlayers: () => { players.forEach(p => p.destroy()); players = []; } });
+initCarnet({ app, $, esc, setAccent });
 window.addEventListener('hashchange', route);
 route();
 
