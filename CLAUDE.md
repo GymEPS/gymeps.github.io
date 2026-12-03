@@ -22,6 +22,14 @@ Bibliothèque de gymnastique au sol pour les élèves de 4e de Gabin (professeur
 - Un fichier par famille + `index.js` (registre identifiant → fonction). Chaque identifiant utilisé dans les données doit exister (le test le vérifie).
 - Contrôle : `npm test` (= `node tests/anims.test.mjs` : calcul de toutes les animations, rien d'enfoncé de plus de 3 cm, AUCUNE TRAVERSÉE d'un obstacle (mur, bloc, tapis, caisse ; articulations et milieu des membres, par le dessus ou par le côté ; demande de Gabin 26/11/2026 — les murs `solid: false` comptent aussi), segments de longueur constante, animations manquantes). Appuis : `node tests/appuis.mjs id…` (hauteur en cm des fesses, mains, pieds, épaules à chaque phase : un appui au sol ≈ fesses 8, poignet 3, talon / orteils 2 ; à lancer après toute modification d'une position au sol). Contrôle visuel : `dev.html?q=id1,id2&n=12&c=6&h=150&w=620&v=profil|trois|face|dessus` (planche d'images).
 
+### Liaisons (corrigées le 03/12/2026, `js/anims/liaisons.js`)
+- **Ne pas modifier `js/engine/skeleton.js`** (demande de Gabin) : tout se règle dans les clés de l'animation.
+- Tours debout (½ tour pointes, tour enveloppé, ½ tour / tour sur un pied) : pendant la rotation `PIVOT = { drive: true, slide: true }` (sinon le corps tourne en orbite autour d'un orteil), pieds serrés, bassin au-dessus de la demi-pointe (décalage `x`), puis `POSE_PIEDS = { drive: false, slide: false }` pour reposer.
+- Tours en appui (½ tour, tour en appui, cercle des jambes) : `caler(keys, pivots)` recale `x / z` de chaque clé pour que le poignet d'appui ne glisse pas.
+- Cercles d'une jambe : table `CERCLE` (angles de hanche tous les 15°, ajustés avec `fk` pour que le pied passe juste au-dessus du sol), appuis lâchés une clé avant le passage de la jambe.
+- Contrôles : `node tests/pivot.mjs id t0 t1` (orteil qui s'éloigne pendant un tour), `node tests/debout.mjs id…` (buste, pieds en l'air, jambes croisées), plus `tests/jitter.mjs`, `tests/slide.mjs`, `tests/appuis.mjs`.
+- Connu, pas corrigé : dans un enchaînement (`sequence.js`), le passage d'une figure à la suivante fait glisser le bassin d'environ 50 cm en 3 images (existait avant, ex. roue → ressort groupé).
+
 ## Publier
 Avant chaque `git push` : `npm run version` (empreinte de chaque fichier JS / CSS dans `index.html` : carte d’import + `?v=`). Sans ça, un navigateur peut garder d’anciens fichiers et mélanger les versions → page vide (vu sur Opera le 26/11/2026). Filet de sécurité : si `window.__gymReady` (fin de app.js) n’est pas posé après 5 s, la page propose « Recharger ».
 
