@@ -30,6 +30,10 @@ Bibliothèque de gymnastique au sol pour les élèves de 4e de Gabin (professeur
 - Contrôles : `node tests/pivot.mjs id t0 t1` (orteil qui s'éloigne pendant un tour), `node tests/debout.mjs id…` (buste, pieds en l'air, jambes croisées), plus `tests/jitter.mjs`, `tests/slide.mjs`, `tests/appuis.mjs`.
 - Connu, pas corrigé : dans un enchaînement (`sequence.js`), le passage d'une figure à la suivante fait glisser le bassin d'environ 50 cm en 3 images (existait avant, ex. roue → ressort groupé).
 
+### Réceptions et ATR face au mur (03/12/2026)
+- **Amorti = PETITE flexion** (Gabin) : genoux ≈ 35–45°, pas un accroupi. Brique `landing()` de `blocks.js` (était 86°), saut de chat, réception du salto avant. Contrôle : `node tests/amorti.mjs [id…]` (⚠ au-delà de 50° dans les 0,3 s après la réception ; les ⚠ restants des sursauts / rondade-salto / salto-avant sont la fente ou l'appel qui suivent, pas l'amorti).
+- ATR face au mur (ATR niveau A) : **plus de roulade** (pas le matériel) ; on redescend les pieds le long du mur, sur le plan incliné, puis au sol près des mains, et on se relève. Bassin piloté (`drive`, `x`) de la clé « pieds au mur » à la fin, sinon les pieds restent accrochés au plan incliné.
+
 ## Publier
 Avant chaque `git push` : `npm run version` (empreinte de chaque fichier JS / CSS dans `index.html` : carte d’import + `?v=`). Sans ça, un navigateur peut garder d’anciens fichiers et mélanger les versions → page vide (vu sur Opera le 26/11/2026). Filet de sécurité : si `window.__gymReady` (fin de app.js) n’est pas posé après 5 s, la page propose « Recharger ».
 

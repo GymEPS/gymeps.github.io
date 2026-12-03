@@ -108,7 +108,7 @@ export const atrHealy = () => ({
 });
 
 /** ATR face au mur (fiche « ATR » niveau A) : le mur et le bloc triangulaire sont DERRIÈRE l'élève (côté -x).
- * Mains au sol, les pieds montent le plan incliné puis le mur ; ventre face au mur, seuls les pieds le touchent ; on roule en s'éloignant du mur. */
+ * Mains au sol, les pieds montent le plan incliné puis le mur ; ventre face au mur, seuls les pieds le touchent ; on redescend par le même chemin, SANS roulade (demande de Gabin 03/12/2026 : pas le matériel pour rouler). */
 const MUR_FACE = -0.48; // face du mur (les orteils le touchent en ATR, rien ne le traverse : voir tests/anims.test.mjs)
 export const atrFaceMur = () => ({
   props: [
@@ -123,11 +123,15 @@ export const atrFaceMur = () => ({
       KW(1.8, { lean: 162, T: 162, th: -162, sn: -162, ar: 18, fa: 18, an: 45, nk: -22 }, { label: 'Pousser sur les bras tendus, ventre face au mur' })],
     hold([KW(0, {})], 1.5, { label: 'Tenir 3 secondes, regarder les mains' }),
     [KW(0, {}),
-      KW(0.4, { lean: 196, T: 200, th: -150, sn: -150, ar: 30, fa: 30, nk: 30 }, { label: 'Rouler en pliant les bras' }),
-      KW(0.75, { lean: 215, T: 228, th: -120, sn: -150, ar: -65, fa: 35, nk: 50 }),
-      KW(1.1, { lean: 270, T: 300, th: 30, sn: -110, ar: 150, fa: 150, nk: 40, hf: 0, wr: 0 }, { plant: [] }),
-      KW(1.45, { lean: 320, T: 360, th: 85, sn: -55, ar: 100, fa: 100, nk: 20, ff: 0.6 }),
-      KW(1.8, { lean: 342, T: 382, th: 78, sn: -32, ar: 120, fa: 120, ff: 1, nk: 0 })],
+      KW(0.6, { lean: 176, T: 180, th: -110, sn: -170, ar: 2, fa: 2, an: 35, nk: -20 }, { label: 'Redescendre les pieds le long du mur, sans rouler' }),
+      KW(1.1, { x: 0, lean: 178, T: 182, th: -45, sn: -150, ar: -2, fa: -2, an: 20, ff: 0, nk: -20 }, { plant: HANDS, drive: true }), // bassin piloté jusqu'à la fin : les pieds quittent le plan incliné et viennent au sol près des mains
+      KW(1.6, { x: 0, lean: 172, T: 174, th: -25, sn: -35, ar: 6, fa: 6, an: 30, ff: 0, nk: -20 }, { label: 'Pieds sur le plan incliné', plant: HANDS }),
+      KW(1.8, { x: 0 }, { plant: HANDS, slide: true }),
+      KW(2.1, { x: 0, lean: 145, T: 152, th: 10, sn: -95, ar: 6, fa: 6, an: 45, ff: 0, nk: -15 }, { label: 'Plier les genoux, ramener les pieds au sol près des mains' }),
+      KW(2.5, { x: -0.15, lean: 120, T: 132, th: 40, sn: -100, ar: 4, fa: 4, an: 20, ff: 0.3, nk: -12 }),
+      KW(2.9, { x: -0.42, ...HANDS_DOWN }, { label: 'Pieds au sol près des mains' }),
+      KW(3.4, { x: -0.42, ...SQUAT, hf: 0, wr: 0 }, { plant: [], label: 'Se relever' }),
+      KW(4.0, { x: -0.24, ...ST }, { drive: false })],
   ),
   thumb: 2.6,
 });

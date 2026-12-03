@@ -36,7 +36,7 @@ export const sautChat = () => ({
       KW(0.6, { ...ST, lean: 4, T: 6, thL: 10, snL: 0, thR: 112, snR: -15, ar: 150, fa: 150, an: 50, ff: 0 }, { label: 'Monter un genou…', fly: 0.35 }),
       KW(0.82, { ...ST, lean: 0, T: 4, thL: 112, snL: -20, thR: 55, snR: -15, ar: 160, fa: 160, an: 50, ff: 0 }, { label: '… puis l’autre' }),
       KW(1.02, { ...ST, lean: 4, T: 6, thR: 20, snR: -10, thL: 40, snL: 0, an: 30, ar: 140, fa: 140, ff: 0 }),
-      KW(1.15, { ...ST, lean: 10, T: 14, thR: 40, snR: -20, thL: 25, snL: -5, fR: 1, fL: 0.4, anL: 30, ar: 100, fa: 100 }, { land: true, label: 'Réception un pied puis l’autre' })],
+      KW(1.15, { ...ST, lean: 10, T: 14, thR: 25, snR: -10, thL: 20, snL: -4, fR: 1, fL: 0.4, anL: 30, ar: 100, fa: 100 }, { land: true, label: 'Réception un pied puis l’autre' })],
     finish(0.6),
   ),
   thumb: 0.82,

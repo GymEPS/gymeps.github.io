@@ -229,7 +229,7 @@ export const THEMES = [
       {
         niv: 'A', nom: 'Appui tendu renversé tenu 3’’ face au mur', anim: 'atr-face-mur',
         criteres: ['Je tiens 3’’', 'Il n’y a que les pieds qui touchent le mur'],
-        consignes: ['Mains au sol, monter les pieds sur le plan incliné', 'Pousser sur les bras tendus', 'Gainer tout le corps (mains, épaules, dos et jambes alignés)', 'Tenir 3’’ en regardant les mains au sol', 'Rouler en fléchissant les bras parallèlement'],
+        consignes: ['Mains au sol, monter les pieds sur le plan incliné', 'Pousser sur les bras tendus', 'Gainer tout le corps (mains, épaules, dos et jambes alignés)', 'Tenir 3’’ en regardant les mains au sol', 'Redescendre les pieds le long du mur puis du plan incliné, sans rouler', 'Plier les genoux pour reposer les pieds au sol près des mains, puis se relever'],
         materiel: ['Mur', 'Bloc triangulaire', 'Tapis de réception'],
         parade: false,
         remediations: [],

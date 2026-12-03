@@ -178,7 +178,7 @@ function saltoAvantCore(L, { flight = 0.7, dist = 1.0, seated = false } = {}) {
       K(0.12 + f, { lean: L + 335, sp: 15, hp: [95, 0, 0], kn: 10, an: 40, sh: [60, 20, 0] }, { land: true, label: 'Réception sur les fesses, dans l’axe' }));
   } else {
     k.push(K(0.12 + f * 0.8, { lean: L + 318, sp: 15, nk: 10, hp: [80, 0, 0], kn: 70, sh: [120, 12, 0], el: 0 }, { label: 'Dégrouper' }),
-      K(0.12 + f, { lean: L + 376, sp: 18, nk: 0, hp: [82, 0, 0], kn: 86, an: 0, ff: 1, sh: [110, 10, 0] }, { land: true, label: 'Réception debout contrôlée (1 pas maxi)' }));
+      K(0.12 + f, { lean: L + 368, sp: 10, nk: 0, hp: [42, 0, 0], kn: 45, an: 0, ff: 1, sh: [110, 10, 0] }, { land: true, label: 'Réception debout contrôlée (1 pas maxi)' }));
   }
   return k;
 }
