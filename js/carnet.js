@@ -9,11 +9,13 @@ const SUPA = { url: 'https://vvsmienmspftdzqykhnt.supabase.co', key: 'sb_publish
 // Plusieurs élèves connectés sur la même tablette : chaque élève garde SA session ; la tablette en retient la liste
 // (sessionStorage : tout s'efface en fermant l'onglet) et un « élève actif ». Durées (demande de Gabin 03/12/2026) :
 // élève déconnecté automatiquement au bout de 5 h (un camarade ne peut plus ouvrir son compte après le cours),
-// professeur au bout d'un mois (gardé sur l'appareil, localStorage). Le serveur applique les mêmes durées.
+// professeur au bout d'un mois (gardé sur l'appareil, localStorage) ; case « C'est ma tablette » : 1 an (08/12/2026). Le serveur applique les mêmes durées.
 const KEY = 'gymeps:groupe';
-const KEY_PERSO = 'gymeps:session';
+const KEY_PERSO = 'gymeps:session';   // localStorage : le compte gardé sur l'appareil (professeur 1 mois, ou case « C'est ma tablette » 1 an)
 const MAX_GROUPE = 6;
 const DUREE_ELEVE = 5 * 3600e3, DUREE_PROF = 30 * 24 * 3600e3;
+// case « C'est ma tablette, rester connecté » (demande de Gabin 08/12/2026) : 1 an, élève ou professeur, gardé sur l'appareil
+const DUREE_PERSO = 365 * 24 * 3600e3;
 const valide = c => c && c.jeton && !(c.fin && c.fin < Date.now());
 const NIV = '__niveaux';     // « page » spéciale de la file d'attente : les niveaux des 6 familles
 const LETTRES = Object.keys(NIVEAUX);
@@ -23,27 +25,29 @@ let moi = null;
 
 const memeEleve = (a, b) => a.prenom.toLowerCase() === b.prenom.toLowerCase() && a.nom.toLowerCase() === b.nom.toLowerCase();
 function sauverGroupe() {
-  try { sessionStorage.setItem(KEY, JSON.stringify({ comptes: groupe.map(({ jeton, prenom, nom, admin, fin }) => ({ jeton, prenom, nom, admin, fin })), actif: groupe.indexOf(moi) })); } catch { /* navigation privée */ }
+  try { sessionStorage.setItem(KEY, JSON.stringify({ comptes: groupe.map(({ jeton, prenom, nom, admin, fin, perso }) => ({ jeton, prenom, nom, admin, fin, perso })), actif: groupe.indexOf(moi) })); } catch { /* navigation privée */ }
 }
 function lireGroupe() {
   try {
     const g = JSON.parse(sessionStorage.getItem(KEY) || 'null');
     if (g && Array.isArray(g.comptes) && g.comptes.filter(valide).length) { groupe = g.comptes.filter(valide); moi = groupe[g.actif] || groupe[0] || null; return; }
   } catch { /* */ }
-  try { const s = JSON.parse(localStorage.getItem(KEY_PERSO) || 'null'); if (valide(s) && s.admin) { groupe = [{ ...s, perso: true }]; moi = groupe[0]; } else if (s) localStorage.removeItem(KEY_PERSO); } catch { /* */ }
+  try { const s = JSON.parse(localStorage.getItem(KEY_PERSO) || 'null'); if (valide(s)) { groupe = [{ ...s, perso: true }]; moi = groupe[0]; } else if (s) localStorage.removeItem(KEY_PERSO); } catch { /* */ }
 }
-function ajouterCompte(r) {
+function ajouterCompte(r, longue = false) {
   const i = groupe.findIndex(c => memeEleve(c, r));
   const admin = !!r.admin;
-  const c = { jeton: r.jeton, prenom: r.prenom, nom: r.nom, admin, perso: admin, fin: Date.now() + (admin ? DUREE_PROF : DUREE_ELEVE) };
+  const perso = admin || longue;
+  const c = { jeton: r.jeton, prenom: r.prenom, nom: r.nom, admin, perso, fin: Date.now() + (longue ? DUREE_PERSO : admin ? DUREE_PROF : DUREE_ELEVE) };
   if (i >= 0) groupe[i] = c; else groupe.push(c);
   moi = c;
-  if (admin) { try { localStorage.setItem(KEY_PERSO, JSON.stringify({ jeton: c.jeton, prenom: c.prenom, nom: c.nom, admin: true, fin: c.fin })); } catch { /* */ } }
+  if (perso) { try { localStorage.setItem(KEY_PERSO, JSON.stringify({ jeton: c.jeton, prenom: c.prenom, nom: c.nom, admin, fin: c.fin })); } catch { /* */ } }
   sauverGroupe(); majMenu();
 }
 function retirerCompte(c) {
   groupe = groupe.filter(x => x !== c);
-  if (c.perso) { try { localStorage.removeItem(KEY_PERSO); } catch { /* */ } }
+  // on compare aussi le jeton : après un rechargement de page, le compte gardé sur l'appareil doit partir quand même
+  try { const s = JSON.parse(localStorage.getItem(KEY_PERSO) || 'null'); if (c.perso || (s && s.jeton === c.jeton)) localStorage.removeItem(KEY_PERSO); } catch { /* */ }
   if (moi === c) moi = groupe[0] || null;
   sauverGroupe(); majMenu();
 }
@@ -201,6 +205,7 @@ export function pageConnexion() {
         <label class="auth-classe" hidden><span>Ma classe</span>
           <select name="classe"><option value="">— choisis ta classe —</option>${CLASSES.map(c => `<option>${esc(c)}</option>`).join('')}<option value="autre">Autre classe…</option></select>
           <input name="classe2" maxlength="20" placeholder="Écris ta classe" hidden autocomplete="off"></label>
+        ${groupe.length ? '' : '<label class="auth-check auth-perso"><input type="checkbox" name="longue"><span>📱 C’est ma tablette : rester connecté <small class="muted">(1 an, sans retaper le code. Seulement sur TA tablette ou TON téléphone, jamais sur une tablette du lycée)</small></span></label>'}
         <label><span>Code PIN <small class="muted">(4 chiffres)</small></span><input name="mdp" type="password" inputmode="none" readonly autocomplete="off" class="pin-in" required maxlength="4" placeholder="• • • •"></label>
         <label class="auth-confirm" hidden><span>Retape ton code PIN</span><input name="mdp2" type="password" inputmode="none" readonly autocomplete="off" class="pin-in" maxlength="4" placeholder="• • • •"></label>
         <div class="pinpad" id="pinpad" hidden role="group" aria-label="Pavé numérique du code PIN">
@@ -217,6 +222,8 @@ export function pageConnexion() {
     </div>`;
   const form = $('#auth-form');
   if (!form) return;
+  const caseLongue = form.longue, duree = form.querySelector('.auth-duree');
+  if (caseLongue && duree) caseLongue.onchange = () => { duree.textContent = caseLongue.checked ? 'Tu restes connecté(e) 1 an sur cet appareil.' : 'Déconnexion automatique au bout de 5 heures.'; };
   let mode = 'connexion';
   const setMode = m => {
     mode = m;
@@ -276,6 +283,7 @@ export function pageConnexion() {
     const prenom = (fd.get('prenom') || '').trim(), nom = (fd.get('nom') || '').trim(), mdp = fd.get('mdp') || '';
     const classe = fd.get('classe') === 'autre' ? (fd.get('classe2') || '').trim() : (fd.get('classe') || '');
     const msg = $('#auth-msg');
+    const longue = !!fd.get('longue');
     if (!prenom || !nom) { msg.textContent = 'Écris ton prénom et ton nom.'; return; }
     if (mode === 'inscription' && !classe) { msg.textContent = 'Choisis ta classe.'; fermerPad(); form.classe.focus(); return; }
     if (!/^\d{4}$/.test(mdp)) { msg.textContent = 'Le code PIN, c’est 4 chiffres.'; return; }
@@ -284,9 +292,9 @@ export function pageConnexion() {
     btn.disabled = true; msg.textContent = '…';
     try {
       const r = mode === 'inscription'
-        ? await rpc('gymeps_inscription', { p_prenom: prenom, p_nom: nom, p_classe: classe, p_mdp: mdp })
-        : await rpc('gymeps_connexion', { p_prenom: prenom, p_nom: nom, p_mdp: mdp });
-      ajouterCompte(r);
+        ? await rpc('gymeps_inscription', { p_prenom: prenom, p_nom: nom, p_classe: classe, p_mdp: mdp, p_longue: longue })
+        : await rpc('gymeps_connexion', { p_prenom: prenom, p_nom: nom, p_mdp: mdp, p_longue: longue });
+      ajouterCompte(r, longue);
       if (r.admin) { location.hash = '#/admin'; return; }
       pageConnexion();
       const m2 = $('#auth-msg');
