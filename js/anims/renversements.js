@@ -1,6 +1,7 @@
 // Famille des RENVERSEMENTS : placement du dos, trépied, ATR et ses variantes.
 import { K, KW, chain, hold } from './pose.js';
 import { ST, ST_UP, HANDS, ALL4, up, toLunge, lungeToATR, atrToLunge, finish } from './blocks.js';
+import { caler } from './liaisons.js';
 
 const SQUAT = { ...ST, lean: 22, T: 42, th: 82, sn: -32, ar: 55, fa: 60, ff: 1 };
 const HANDS_DOWN = { ...ST, lean: 40, T: 78, th: 92, sn: -24, ar: 14, fa: 14, hf: 1, wr: 80, ff: 1, nk: -10 };
@@ -78,34 +79,49 @@ export const atrRoulade = ({ props } = {}) => ({
 
 /** Valse : tour sur les mains en ATR (deg = 180 ou 360). */
 export const atrValse = (deg = 180) => {
-  const turn = [];
+  // 09/12/2026 (bug signalé par Gabin) : les mains glissaient et se soulevaient, le corps partait de 40 cm. Maintenant le corps
+  // pivote sur la main d'appui, qui reste fixe (caler + drive) ; l'autre main se décolle (coude un peu plié), tourne, se repose.
+  const turn = [KW(0, ATR, { plant: HANDS, drive: true, slide: true })];
+  const piv = ['wrL'];
   const steps = deg / 90;
   let t = 0;
   for (let i = 1; i <= steps; i++) {
-    t += 0.42;
-    turn.push(KW(t, { ...ATR, yaw: 90 * i }, { plant: i % 2 ? ['handL'] : ['handR'], label: i === 1 ? 'Tourner en déplaçant une main après l’autre' : undefined }));
-    t += 0.18;
+    const S = i % 2 ? 'L' : 'R', F = S === 'L' ? 'R' : 'L';
+    const libre = { ['ar' + F]: 6, ['fa' + F]: 40 };
+    t += 0.12;
+    turn.push(KW(t, { ...ATR, ...libre, yaw: 90 * (i - 1) }, { plant: ['hand' + S], label: i === 1 ? 'Tourner sur une main, l’autre main se déplace' : undefined }));
+    t += 0.35;
+    turn.push(KW(t, { ...ATR, ...libre, yaw: 90 * i }, { plant: ['hand' + S] }));
+    t += 0.15;
     turn.push(KW(t, { ...ATR, yaw: 90 * i }, { plant: HANDS }));
+    piv.push('wr' + S, 'wr' + S, 'wr' + S);
   }
+  turn.push(KW(t + 0.15, { ...ATR, yaw: deg }, { plant: HANDS }));
+  piv.push(piv.at(-1));
+  caler(turn, piv);
+  turn[turn.length - 1] = { ...turn.at(-1), drive: false, slide: false };
+  // Le corps tourne d'abord sur lui-même (yaw) puis s'incline (lean) : après un DEMI-tour, le ventre regarde l'autre côté,
+  // donc on redescend en inclinant dans l'autre sens (lean → 360 - lean), sinon les jambes tombent côté dos et le corps s'écrase.
+  const retour = deg % 360 === 180 ? k => (k.c.lean === undefined ? k : { ...k, c: { ...k.c, lean: 360 - k.c.lean } }) : k => k;
   return {
-    keys: chain(toLunge(), lungeToATR(), [KW(0, ATR), ...turn], atrToLunge({ yaw: deg }), finish(0.45, { yaw: deg })),
+    keys: chain(toLunge(), lungeToATR(), [KW(0, ATR), ...turn], atrToLunge({ yaw: deg }).map(retour), finish(0.45, { yaw: deg }).map(retour)),
     thumb: 1.9,
   };
 };
 
 /** Healy : ATR, ½ tour en avant sur un bras, arrivée en appui dorsal. */
-export const atrHealy = () => ({
-  keys: chain(
-    toLunge(), lungeToATR(),
-    [KW(0, ATR, { label: 'ATR' }),
-      K(0.45, { lean: 186, sp: 0, hp: [0, 0, 0], kn: 0, yaw: 90, sh: [180, 8, 0], shR: [180, 30, 0], el: 0, hf: 1, an: 50, ff: 0 }, { plant: ['handL'], label: 'Pivoter en avant sur un bras, corps tendu' }),
-      K(0.85, { lean: 176, yaw: 180, sh: [176, 8, 0], hR: 1 }, { plant: HANDS }),
-      K(1.35, { lean: 120, yaw: 180, sp: 0, hp: [8, 0, 0], sh: [-40, 8, 0], el: 0, nk: 10, an: 40 }, { label: 'Descendre corps tendu' }),
-      K(1.75, { lean: 74, yaw: 180, sp: 0, hp: [0, 0, 0], sh: [-74, 6, 0], el: 0, hf: 1, an: 20, ff: 0.3, nk: 10 }, { label: 'Arriver en appui dorsal, bras tendus' })],
-    hold([K(0, {})], 0.7),
-  ),
-  thumb: 1.9,
-});
+// 09/12/2026 (bug signalé par Gabin) : les bras passaient par-devant à la descente (épaules qui tournaient de 216°, coudes
+// retournés) et les mains finissaient en l'air. Maintenant : pivot sur la main gauche, mains tenues au sol (caler + drive),
+// et l'épaule continue de s'ouvrir dans le même sens (180 → 236 → 286°) : les bras restent derrière, en appui.
+export const atrHealy = () => {
+  const k = [KW(0, ATR, { label: 'ATR', plant: HANDS, drive: true, slide: true }),
+    K(0.45, { lean: 186, sp: 0, hp: [0, 0, 0], kn: 0, yaw: 90, sh: [180, 8, 0], shR: [180, 30, 0], el: 0, hf: 1, an: 50, ff: 0 }, { plant: ['handL'], label: 'Pivoter en avant sur un bras, corps tendu' }),
+    K(0.85, { lean: 176, yaw: 180, sh: [176, 8, 0], hR: 1 }, { plant: HANDS }),
+    K(1.35, { lean: 120, yaw: 180, sp: 0, hp: [8, 0, 0], sh: [236, 8, 0], el: 0, nk: 10, an: 40 }, { label: 'Descendre corps tendu' }),
+    K(1.75, { lean: 69, yaw: 180, sp: 0, hp: [0, 0, 0], sh: [278, 6, 0], el: 0, hf: 1, an: 5, ff: 0, nk: 10 }, { label: 'Arriver en appui dorsal, bras tendus' })];
+  caler(k, k.map(() => 'wrL'));
+  return { keys: chain(toLunge(), lungeToATR(), k, hold([K(0, {}, { drive: false, slide: false })], 0.7)), thumb: 1.9 };
+};
 
 /** ATR face au mur (fiche « ATR » niveau A) : le mur et le bloc triangulaire sont DERRIÈRE l'élève (côté -x).
  * Mains au sol, les pieds montent le plan incliné puis le mur ; ventre face au mur, seuls les pieds le touchent ; on redescend par le même chemin, SANS roulade (demande de Gabin 03/12/2026 : pas le matériel pour rouler). */

@@ -6,7 +6,7 @@ import { fk, REST } from '../engine/skeleton.js';
 /** Rotations en appui sur les mains (03/12/2026 : le corps glissait et finissait pieds en l'air, une main décollée) :
  * pour chaque clé, place le bassin (canaux x / z) pour que la main d'appui (pivots[i] = 'wrR' ou 'wrL') reste
  * exactement où elle est posée ; à utiliser avec drive (le corps suit ces canaux, les pieds pivotent au sol). */
-function caler(keys, pivots) {
+export function caler(keys, pivots) {
   let cur = { ...REST }, W = null, prevEff = null, prevP = null;
   keys.forEach((k, i) => {
     cur = { ...cur, ...k.c };

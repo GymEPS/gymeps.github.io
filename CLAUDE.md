@@ -34,6 +34,11 @@ Bibliothèque de gymnastique au sol pour les élèves de 4e de Gabin (professeur
 - **Amorti = PETITE flexion** (Gabin) : genoux ≈ 35–45°, pas un accroupi. Brique `landing()` de `blocks.js` (était 86°), saut de chat, réception du salto avant. Contrôle : `node tests/amorti.mjs [id…]` (⚠ au-delà de 50° dans les 0,3 s après la réception ; les ⚠ restants des sursauts / rondade-salto / salto-avant sont la fente ou l'appel qui suivent, pas l'amorti).
 - ATR face au mur (ATR niveau A) : **plus de roulade** (pas le matériel) ; on redescend les pieds le long du mur, sur le plan incliné, puis au sol près des mains, et on se relève. Bassin piloté (`drive`, `x`) de la clé « pieds au mur » à la fin, sinon les pieds restent accrochés au plan incliné.
 
+### ATR niveau E (corrigés le 09/12/2026)
+- Ordre de rotation : `rootRot` = yaw (sur soi) PUIS lean (bascule). Après un DEMI-tour (½ valse), on redescend avec `lean → 360 - lean`, sinon les jambes tombent côté dos.
+- Valses et Healy : `caler` (exporté par `liaisons.js`) + `drive` → la main d'appui reste fixe ; la main libre se décolle (coude plié) pendant le quart de tour.
+- Healy : l'épaule s'ouvre dans le même sens jusqu'à l'appui dorsal (180 → 236 → 278°), jamais par-devant (`-40` faisait tourner les bras de 216°).
+
 ## Publier
 Avant chaque `git push` : `npm run version` (empreinte de chaque fichier JS / CSS dans `index.html` : carte d’import + `?v=`). Sans ça, un navigateur peut garder d’anciens fichiers et mélanger les versions → page vide (vu sur Opera le 26/11/2026). Filet de sécurité : si `window.__gymReady` (fin de app.js) n’est pas posé après 5 s, la page propose « Recharger ».
 
