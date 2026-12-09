@@ -93,7 +93,7 @@ language sql set search_path = '' as $$
   where id = p_compte;
 $$;
 
--- niveaux envoyés → seulement les 6 familles connues, une lettre A → E ; renvoie les niveaux fusionnés
+-- niveaux envoyés → seulement les 6 familles connues, un code A1 → E9 (ou une lettre A → E) ; renvoie les niveaux fusionnés
 create or replace function public.gymeps_fusion_niveaux(p_old jsonb, p_niveaux jsonb) returns jsonb
 language plpgsql stable set search_path = '' as $$
 declare
@@ -107,7 +107,7 @@ begin
     if k = any(v_fam) then
       if v is null or v = '' then
         v_new := v_new - k;                                       -- « effacer » ce niveau (erreur de doigt)
-      elsif v ~ '^[A-E]$' and (v_new -> k ->> 'niv') is distinct from v then
+      elsif v ~ '^[A-E][1-9]?$' and (v_new -> k ->> 'niv') is distinct from v then   -- « B2 » (gradation, 09/12/2026) ou ancienne lettre seule
         v_new := v_new || jsonb_build_object(k, jsonb_build_object('niv', v, 'date', to_char(now() at time zone 'Europe/Paris', 'YYYY-MM-DD')));
       end if;
     end if;

@@ -16,7 +16,7 @@ const PAUSE_END = 0.9; // s d'arrêt sur la position finale avant de recommencer
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Player {
-  constructor(root, { id, def, accent = '#22d3ee', suit, compact = false, view = 'profil', follow = false }) {
+  constructor(root, { id, def, accent = '#22d3ee', suit, compact = false, view = 'profil', follow = false, cle = null }) {
     this.b = baked(id, def);
     this.follow = follow;
     if (follow) {
@@ -49,6 +49,7 @@ export class Player {
         <div class="pl-phase" aria-live="polite"></div>
         <div class="pl-hint">Fais glisser pour tourner autour</div>
       </div>
+        ${cle ? `<div class="pl-cle" role="note"><span class="pl-cle-ico" aria-hidden="true">⭐</span><span><b>Point clé</b> ${String(cle.texte).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</span></div>` : ''}
       <div class="pl-bar">
         <button class="pl-btn pl-play" aria-label="Pause"></button>
         <div class="pl-track" role="slider" aria-label="Position dans le mouvement" tabindex="0"><div class="pl-segs"></div><div class="pl-head"></div></div>
@@ -69,6 +70,14 @@ export class Player {
     this.cv = root.querySelector('.pl-canvas');
     this.g = this.cv.getContext('2d');
     this.phaseEl = root.querySelector('.pl-phase');
+    // point clé (demande de Gabin 09/12/2026) : bandeau sur l'animation, en GRAND pendant la phase où il compte
+    this.cleEl = root.querySelector('.pl-cle');
+    if (this.cleEl) {
+      root.classList.add('a-cle');
+      const m = (cle.moment || '').toLowerCase();
+      this.cleI = m ? this.b.phases.findIndex(p => (p.label || '').toLowerCase().startsWith(m)) : -1;
+      if (this.cleI < 0) this.cleEl.classList.add('now');
+    }
     this.headEl = root.querySelector('.pl-head');
     this.track = root.querySelector('.pl-track');
     this.playBtn = root.querySelector('.pl-play');
@@ -229,6 +238,7 @@ export class Player {
       this.phaseEl.dataset.i = String(pi);
       this.phaseEl.innerHTML = label ? `<b>${pi + 1}</b>${label}` : '';
       this.root.querySelectorAll('.pl-seg').forEach((s, i) => s.classList.toggle('on', i === pi));
+      if (this.cleEl && this.cleI >= 0) this.cleEl.classList.toggle('now', pi === this.cleI);
       if (this.onPhase) this.onPhase(pi);
     }
     this.headEl.style.left = `${(this.t / this.total) * 100}%`;

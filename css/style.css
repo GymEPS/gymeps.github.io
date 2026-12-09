@@ -173,6 +173,14 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; outline: none; }
 .player.compact .pl-canvas { aspect-ratio: 4 / 3; }
 .pl-phase { position: absolute; left: 12px; top: 12px; right: 12px; display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 15px; pointer-events: none; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
 .pl-phase b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--fc); color: #0b1020; font-size: 14px; text-shadow: none; }
+/* point clé (09/12/2026) : bandeau en bas de l'animation, GRAND et jaune pendant la phase où il compte */
+.pl-cle { display: flex; gap: 10px; align-items: center; margin: 0 10px; padding: 10px 14px; min-height: 58px; border-radius: 14px; background: rgba(11, 16, 32, .78); border: 2px solid #facc15; color: #fde68a; font-size: 18px; font-weight: 700; line-height: 1.25; transition: background .25s, color .25s; }
+.pl-cle b { color: #facc15; text-transform: uppercase; font-size: .8em; letter-spacing: .04em; margin-right: 6px; }
+.pl-cle-ico { font-size: 1.3em; }
+.pl-cle.now { background: #facc15; color: #0b1020; animation: cle-pulse 1s ease-in-out infinite; }
+.pl-cle.now b { color: #0b1020; }
+@keyframes cle-pulse { 50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, .35); } }
+@media (prefers-reduced-motion: reduce) { .pl-cle.now { animation: none; } }
 .pl-hint { position: absolute; right: 12px; bottom: 10px; font-size: 12px; color: var(--dim); pointer-events: none; transition: opacity .4s; }
 .player.used .pl-hint { opacity: 0; }
 .pl-bar { display: flex; align-items: center; gap: 12px; padding: 10px 12px 4px; }
@@ -595,6 +603,7 @@ button, a, input, select, label, summary, .chip { touch-action: manipulation; }
 .lv-pick, .rs-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .lv-pick label, .rs-pick label { position: relative; }
 .lv-pick input, .rs-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.lv-pick label.lv-new { margin-left: 12px; } /* nouveau niveau (B1 après A2…) */
 .lv-pick span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; border: 2px solid color-mix(in srgb, var(--lc) 55%, var(--line2)); font: 800 22px var(--font); color: var(--muted); background: var(--bg2); cursor: pointer; }
 .lv-pick input:checked + span { background: var(--lc); border-color: var(--lc); color: #0b1020; box-shadow: 0 0 0 3px color-mix(in srgb, var(--lc) 35%, transparent); }
 .lv-pick input:disabled + span { opacity: .25; cursor: default; }

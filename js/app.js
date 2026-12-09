@@ -11,7 +11,9 @@ const app = document.getElementById('app');
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LEVEL_COLORS = Object.fromEntries(Object.entries(NIVEAUX).map(([n, v]) => [n, v.couleur]));
-const lvlTag = n => `<span class="tag" style="background:${LEVEL_COLORS[n]}">${n}</span>`;
+const lvlTag = n => `<span class="tag" style="background:${LEVEL_COLORS[n[0]]}">${n}</span>`; // n = lettre ou code (« B2 »)
+/** « 2e sur 3 du niveau » : place de la figure dans son niveau (gradation A1, A2…). */
+const rangTexte = (e, f) => { const m = f.elements.filter(x => x.niv === e.niv); const i = m.indexOf(m.find(x => x.id === e.id)) + 1; return m.length < 2 ? 'seule figure du niveau' : `${i === 1 ? '1re' : i + 'e'} sur ${m.length} du niveau, de la plus simple à la plus difficile`; };
 const ELEMENTS = FAMILLES.flatMap(f => f.elements.map(e => ({ ...e, fam: f })));
 const elById = id => ELEMENTS.find(e => e.id === id);
 // Plus de page « Progressions » (choix de Gabin, 26/11/2026) : leurs niveaux sont rangés dans les familles (data/familles.js).
@@ -120,7 +122,7 @@ function elCard(e, f) {
     ${e.prof ? '<span class="prof-flag">Avec le prof</span>' : ''}
     <canvas data-anim="${e.anim}" data-accent="${f.couleur}" aria-hidden="true"></canvas>
     <span class="play-hint" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0 L10 6 L0 12Z"/></svg></span>
-    <div class="el-body"><h3>${esc(e.nom)}</h3>${lvlTag(e.niv)}</div></a>`;
+    <div class="el-body"><h3>${esc(e.nom)}</h3>${lvlTag(e.code)}</div></a>`;
 }
 
 function pageElement(id) {
@@ -135,7 +137,7 @@ function pageElement(id) {
   const tr = e.entrainement && elById(e.entrainement);
   app.innerHTML = `
     <nav class="crumbs page-enter"><a href="#/">Accueil</a> › <a href="#/famille/${f.id}">${esc(f.titre)}</a> › <span>${esc(e.nom)}</span></nav>
-    <div class="page-head page-enter"><div><h1>${esc(e.nom)}</h1><p>Famille des ${esc(f.titre.toLowerCase())} · difficulté ${e.niv} (${NIVEAUX[e.niv].nom.toLowerCase()})</p></div><span class="level-badge" style="background:${LEVEL_COLORS[e.niv]}">${e.niv}</span></div>
+    <div class="page-head page-enter"><div><h1>${esc(e.nom)}</h1><p>Famille des ${esc(f.titre.toLowerCase())} · difficulté ${e.code} (${NIVEAUX[e.niv].nom.toLowerCase()}, ${rangTexte(e, f)})</p></div><span class="level-badge" style="background:${LEVEL_COLORS[e.niv]}">${e.code}</span></div>
     <div class="el-layout page-enter">
       <div>
         ${e.variantes ? `<div class="variants">${e.variantes.map((v, k) => `<button class="chip ${k === 0 ? 'on' : ''}" data-variant="${v.anim}">${esc(v.nom)}</button>`).join('')}</div>` : ''}
@@ -150,7 +152,7 @@ function pageElement(id) {
         ${fi ? `<div class="panel"><h2>Comment faire</h2><ol>${fi.consignes.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
           <h2 style="margin-top:14px">Matériel</h2><div class="mat">${fi.materiel.map(m => `<span>${esc(m)}</span>`).join('')}</div></div>` : ''}
         ${tr ? `<div class="panel"><h2>Pour t’entraîner</h2>
-          <a class="link-card" href="#/element/${tr.id}"><span class="level-badge" style="background:${LEVEL_COLORS[tr.niv]}">${tr.niv}</span><div><b>${esc(tr.nom)}</b><span>Exercice plus simple : consignes, matériel, aides</span></div><span class="arrow">›</span></a></div>` : ''}
+          <a class="link-card" href="#/element/${tr.id}"><span class="level-badge" style="background:${LEVEL_COLORS[tr.niv]}">${tr.code}</span><div><b>${esc(tr.nom)}</b><span>Exercice plus simple : consignes, matériel, aides</span></div><span class="arrow">›</span></a></div>` : ''}
       </aside>
     </div>
     ${fi && fi.remediations.length ? `<div class="reme page-enter"><h4>Tu bloques ? Essaie d’abord :</h4>${fi.remediations.map((r, j) => `
@@ -164,7 +166,7 @@ function pageElement(id) {
   const load = animId => {
     players.forEach(p => p.destroy()); players = [];
     holder.innerHTML = '';
-    const p = mountPlayer(holder, animId, f.couleur);
+    const p = mountPlayer(holder, animId, f.couleur, { cle: e.cle });
     if (!p) return;
     phasesEl.innerHTML = p.b.phases.map((ph, k) => `<li><button data-i="${k}">${esc(ph.label)}</button></li>`).join('');
     phasesEl.querySelectorAll('button').forEach(b => (b.onclick = () => p.seek(p.b.phases[+b.dataset.i].t + 0.001, true)));
@@ -260,7 +262,7 @@ function pageEnchainement(fromHash) {
         <span class="seq-num">${i + 1}</span>
         <div class="seq-main">
           <small>${esc(f.court || f.titre)}</small>
-          ${e ? `<b>${esc(e.nom)}</b> ${lvlTag(e.niv)}` : '<b class="muted">Pas encore choisi</b>'}
+          ${e ? `<b>${esc(e.nom)}</b> ${lvlTag(e.code)}` : '<b class="muted">Pas encore choisi</b>'}
         </div>
         ${e ? `<canvas data-anim="${e.anim}" data-accent="${f.couleur}" aria-hidden="true"></canvas>` : ''}
         <div class="seq-btns">
@@ -273,7 +275,7 @@ function pageEnchainement(fromHash) {
       </li>`;
     }).join('');
     const chosen = st.order.filter(f => st.pick[f]).map(f => elById(st.pick[f]));
-    $('#seq-sum').innerHTML = `<b>${chosen.length}/6</b> éléments choisis ${chosen.length ? '· ' + chosen.map(e => lvlTag(e.niv)).join(' ') : ''}`;
+    $('#seq-sum').innerHTML = `<b>${chosen.length}/6</b> éléments choisis ${chosen.length ? '· ' + chosen.map(e => lvlTag(e.code)).join(' ') : ''}`;
     $('#seq-go').disabled = chosen.length < 2;
     $('#seq-go-hint').textContent = chosen.length < 6 ? (chosen.length < 2 ? 'Choisis au moins 2 éléments pour voir l’enchaînement (6 pour l’enchaînement complet).' : `Il manque ${6 - chosen.length} famille(s) pour un enchaînement complet.`) : '';
     list.querySelectorAll('.seq-pick').forEach(b => (b.onclick = () => openPicker(b.dataset.f)));
@@ -303,7 +305,7 @@ function pageEnchainement(fromHash) {
       <div class="grid el-grid">${f.elements.filter(e => e.niv === n).map(e => `
         <button class="el-card pick-card ${st.pick[fid] === e.id ? 'on' : ''}" data-el="${e.id}" style="--fc:${f.couleur}">
           <canvas data-anim="${e.anim}" data-accent="${f.couleur}" aria-hidden="true"></canvas>
-          <div class="el-body"><h3>${esc(e.nom)}</h3>${lvlTag(e.niv)}</div></button>`).join('')}</div>`).join('');
+          <div class="el-body"><h3>${esc(e.nom)}</h3>${lvlTag(e.code)}</div></button>`).join('')}</div>`).join('');
     sheet.hidden = false;
     sheet.querySelector('.sheet-box').scrollTop = 0;
     sheet.querySelectorAll('[data-el]').forEach(b => (b.onclick = () => { st.pick[fid] = b.dataset.el; close(); changed(); }));
@@ -381,7 +383,7 @@ route();
 // ------------------------------------------------------------------ recherche
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const INDEX = [
-  ...ELEMENTS.map(e => ({ label: e.nom, sub: `${e.fam.court || e.fam.titre} · ${e.niv}`, href: `#/element/${e.id}`, niv: e.niv, key: norm(e.nom + ' ' + e.fam.titre + ' ' + (e.fiche ? e.fiche.materiel.join(' ') : '')) })),
+  ...ELEMENTS.map(e => ({ label: e.nom, sub: `${e.fam.court || e.fam.titre} · ${e.code}`, href: `#/element/${e.id}`, niv: e.code, key: norm(e.nom + ' ' + e.fam.titre + ' ' + (e.fiche ? e.fiche.materiel.join(' ') : '')) })),
 ];
 const layer = $('.search-layer'), input = $('.search-layer input'), results = $('.search-results');
 let sel = 0;

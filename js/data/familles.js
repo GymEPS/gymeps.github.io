@@ -1,5 +1,6 @@
 // Les 6 familles d'éléments gymniques au sol, classés par difficulté (A → E), avec leurs critères de réalisation.
 import { THEMES } from './progressions.js';
+import { POINTS_CLES } from './points-cles.js';
 // D'après le document « Les familles de la gymnastique au sol » (critères de réalisation par élément).
 // lien : fiche de travail correspondante dans les progressions (thème, niveau).
 
@@ -174,4 +175,35 @@ for (const f of FAMILLES) for (const e of f.elements) {
   if (id && id !== e.id) e.entrainement = id;
   delete e.lien;
 }
-for (const f of FAMILLES) f.elements.sort((a, b) => ORDRE.indexOf(a.niv) - ORDRE.indexOf(b.niv));
+// ------------------------------------------------------------------ gradation DANS chaque niveau (demande de Gabin, 09/12/2026)
+// Du plus simple au plus difficile : la 1re figure du niveau B d'une famille = B1, la suivante B2… Les élèves notent dans
+// « Mes niveaux » le code de la figure la plus difficile validée (ex. E2). ⚠ Les élèves enregistrent ces codes : ajouter
+// une figure en fin de niveau ne change rien, mais en insérer une au milieu décale les codes suivants (prévenir Gabin).
+const GRADATION = {
+  renversements: ['atr-face-mur', 'placement-dos-atr-mur', 'placement-dos', 'trepied', 'atr-dos-mur', 'placement-dos-atr', 'placement-dos-atr-tendu', 'atr-plat-dos',
+    'atr-revenir', 'atr-roulade', 'atr-impulsion', 'atr-tenu', 'atr-demi-valse', 'atr-healy', 'atr-valse'],
+  sauts: ['saut-droit', 'saut-assemble', 'saut-scissone', 'saut-demi-tour', 'saut-chat', 'saut-groupe', 'saut-carpe-ecart', 'saut-tour', 'saut-ciseau', 'grand-jete'],
+  maintiens: ['equilibre-fessier', 'attitude', 'arabesque', 'planche-ecart', 'chandelle', 'pont', 'equerre-groupee', 'planche', 'grand-ecart', 'y', 'equerre'],
+  roulements: ['roulade-avant-plan', 'roulade-avant-ecart-plan', 'roulade-arriere-plan', 'roulade-avant', 'roulade-arriere', 'roulade-avant-ecart', 'roulade-arriere-ecart',
+    'roulade-arriere-tendue', 'roulade-avant-tendue', 'roulade-arriere-bras-tendus', 'saut-ange', 'roulade-arriere-atr'],
+  liaisons: ['pas-chasses', 'grand-battement', 'demi-tour-pointes', 'ressort-groupe', 'demi-tour-appui', 'tour-enveloppe', 'cercles-jambe', 'ressort-tendu', 'demi-tour-pied',
+    'tour-appui', 'tour-pied', 'cercle-jambes'],
+  acrobaties: ['roue-obstacle', 'roue-obstacle-long', 'roue-couloir', 'roue', 'rondade', 'rondade-trampo', 'roulade-elevee-trampo', 'sursaut-roue', 'pont-revenir',
+    'saut-mains-trampo', 'souplesse-avant', 'saut-tete', 'salto-avant-assis', 'salto-avant-trampo', 'roue-double', 'rondade-saut', 'saut-mains', 'souplesse-arriere',
+    'salto-avant-tremplin', 'salto-avant-sol'],
+};
+for (const f of FAMILLES) {
+  const g = GRADATION[f.id] || [];
+  const rang = e => (g.includes(e.id) ? g.indexOf(e.id) : 999);
+  f.elements.sort((a, b) => ORDRE.indexOf(a.niv) - ORDRE.indexOf(b.niv) || rang(a) - rang(b));
+  const n = {};
+  for (const e of f.elements) {
+    n[e.niv] = (n[e.niv] || 0) + 1; e.code = e.niv + n[e.niv];
+    const c = POINTS_CLES[e.id];
+    if (c) e.cle = { texte: c[0], moment: c[1] || '' }; // point clé affiché sur l'animation (js/data/points-cles.js)
+  }
+}
+/** Figure d'une famille à partir de son code (« B2 ») ; undefined si le code n'existe pas. */
+export const figureDuCode = (famId, code) => FAMILLES.find(f => f.id === famId)?.elements.find(e => e.code === code);
+/** Lettre du niveau d'un code (« B2 » → « B », ancien « C » → « C ») ; '' si invalide. */
+export const lettreDuCode = code => (typeof code === 'string' && NIVEAUX[code[0]] && /^[A-E][1-9]?$/.test(code) ? code[0] : '');

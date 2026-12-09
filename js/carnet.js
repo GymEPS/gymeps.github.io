@@ -3,7 +3,7 @@
 // (supabase/gymeps-comptes.sql) : les tables sont fermées au public, chaque fonction vérifie le jeton de session.
 // Données d'élèves mineurs : rien n'est envoyé ailleurs.
 import { PAGES, CLASSES } from './data/carnet.js';
-import { FAMILLES, NIVEAUX } from './data/familles.js';
+import { FAMILLES, NIVEAUX, figureDuCode, lettreDuCode } from './data/familles.js';
 
 const SUPA = { url: 'https://vvsmienmspftdzqykhnt.supabase.co', key: 'sb_publishable_D0cEBEyEtCTA6Ys1xsQKoA_-uN-BEEN' };
 // Plusieurs élèves connectés sur la même tablette : chaque élève garde SA session ; la tablette en retient la liste
@@ -342,14 +342,16 @@ function brancherCompte(recharger) {
 }
 
 // ------------------------------------------------------------------ niveaux des 6 familles
-const nomsNiveau = (f, n) => f.elements.filter(e => e.niv === n).map(e => e.nom).join(', ');
-/** Boutons A → E d'une famille ; `nomChamp` = nom du groupe de boutons radio. */
+/** Boutons A1, A2… E3 d'une famille (une figure = un code, de la plus simple à la plus difficile dans chaque niveau, demande
+ * de Gabin 09/12/2026) ; `nomChamp` = nom du groupe de boutons radio. Un ancien niveau « C » (lettre seule) s'affiche en texte. */
 function choixNiveau(f, v, nomChamp) {
-  return `<div class="lv-pick" role="radiogroup" aria-label="${ctx.esc(f.titre)}">${LETTRES.map(n => {
-    const has = f.elements.some(e => e.niv === n);
-    return `<label title="${ctx.esc(NIVEAUX[n].nom + ' : ' + nomsNiveau(f, n))}"><input type="radio" name="${nomChamp}" value="${n}" ${v === n ? 'checked' : ''} ${has ? '' : 'disabled'}><span style="--lc:${NIVEAUX[n].couleur}">${n}</span></label>`;
+  return `<div class="lv-pick" role="radiogroup" aria-label="${ctx.esc(f.titre)}">${f.elements.map((e, i) => {
+    const nouveau = i > 0 && f.elements[i - 1].niv !== e.niv;
+    return `<label class="${nouveau ? 'lv-new' : ''}" title="${ctx.esc(e.code + ' : ' + e.nom)}"><input type="radio" name="${nomChamp}" value="${e.code}" ${v === e.code ? 'checked' : ''}><span style="--lc:${NIVEAUX[e.niv].couleur}">${e.code}</span></label>`;
   }).join('')}</div>`;
 }
+/** Texte sous les boutons : « B2 · Trépied » (ou ancien niveau « C · Confirmé »). */
+const texteNiveau = (f, v) => { const e = figureDuCode(f.id, v); return e ? `${v} · ${e.nom}` : lettreDuCode(v) ? `${v} · ${NIVEAUX[v[0]].nom} (ancien niveau : choisis la figure)` : ''; };
 const legendeNiveaux = () => `<p class="lv-legende">${LETTRES.map(n => `<span><i style="background:${NIVEAUX[n].couleur}">${n}</i> ${ctx.esc(NIVEAUX[n].nom)}</span>`).join('')}</p>`;
 /** Toucher une 2e fois le bouton déjà choisi l'enlève (erreur de doigt). */
 function brancherDecocher(form) {
@@ -392,13 +394,13 @@ async function pageNiveaux(vueGroupe) {
   const avant = liste.map(niveauxDe);
   const dateDe = (c, f) => { const v = (cacheDe(c).niveaux || {})[f.id]; return v && v.date ? new Date(v.date).toLocaleDateString('fr-FR') : ''; };
   const famBloc = f => `<section class="panel lv-fam" style="--fc:${f.couleur}"><h2>${esc(f.titre)}</h2>
-    ${liste.map((c, k) => `<div class="lv-el">${vueGroupe ? `<b class="gr-nom">${esc(c.prenom)} ${esc(c.nom.slice(0, 1))}.</b>` : ''}${choixNiveau(f, avant[k][f.id], `${k}:${f.id}`)}<small class="muted lv-info" data-i="${k}:${f.id}">${avant[k][f.id] ? esc(NIVEAUX[avant[k][f.id]].nom) + (dateDe(c, f) ? ' · validé le ' + dateDe(c, f) : '') : 'pas encore de niveau'}</small></div>`).join('')}
+    ${liste.map((c, k) => `<div class="lv-el">${vueGroupe ? `<b class="gr-nom">${esc(c.prenom)} ${esc(c.nom.slice(0, 1))}.</b>` : ''}${choixNiveau(f, avant[k][f.id], `${k}:${f.id}`)}<small class="muted lv-info" data-i="${k}:${f.id}">${avant[k][f.id] ? esc(texteNiveau(f, avant[k][f.id])) + (dateDe(c, f) ? ' · validé le ' + dateDe(c, f) : '') : 'pas encore de niveau'}</small></div>`).join('')}
   </section>`;
   app.innerHTML = `
     <nav class="crumbs page-enter"><a href="#/">Accueil</a> › <a href="#/carnet">Mon compte</a> › <span>${vueGroupe ? 'Niveaux du groupe' : 'Mes niveaux'}</span></nav>
     ${barreGroupe()}
     <div class="page-head page-enter"><div><h1>${vueGroupe ? 'Niveaux <em>du groupe</em>' : `Mes <em>niveaux</em>`}</h1>
-      <p>${vueGroupe ? liste.map(c => `${esc(c.prenom)} ${esc(c.nom)}`).join(', ') + '. ' : ''}Pour chaque famille, touche le <b>plus haut niveau validé par ton professeur</b>. Ça s’enregistre tout seul. Touche une 2e fois une lettre pour l’enlever.</p>
+      <p>${vueGroupe ? liste.map(c => `${esc(c.prenom)} ${esc(c.nom)}`).join(', ') + '. ' : ''}Pour chaque famille, touche le <b>plus haut niveau validé par ton professeur</b>. Ça s’enregistre tout seul. Les figures de chaque niveau sont rangées de la plus simple à la plus difficile : A1, A2… Touche une 2e fois un code pour l’enlever.</p>
       ${!vueGroupe && groupe.filter(c => !c.admin).length > 1 ? '<p><a class="chip" href="#/carnet/niveaux/groupe">👥 Remplir pour tout le groupe</a></p>' : ''}</div></div>
     ${legendeNiveaux()}
     <form class="lv-page page-enter" id="lv-form" autocomplete="off">
@@ -430,7 +432,7 @@ async function pageNiveaux(vueGroupe) {
     const i = ev.target;
     if (i.type === 'radio') {
       const info = form.querySelector(`[data-i="${i.name}"]`);
-      if (info) info.textContent = i.checked ? NIVEAUX[i.value].nom + ' · aujourd’hui' : 'pas encore de niveau';
+      if (info) info.textContent = i.checked ? texteNiveau(FAMILLES.find(f => f.id === i.name.split(':').pop()), i.value) + ' · aujourd’hui' : 'pas encore de niveau';
     }
     clearTimeout(minuterie); minuterie = setTimeout(enregistrer, 600);
   });
@@ -517,7 +519,7 @@ export async function pageCarnet(pageId, vue) {
         <div class="gr-entree-btns"><a class="seq-go" href="#/carnet/niveaux/groupe">🏅 Niveaux du groupe</a>${[...PAGES].reverse().map(q => `<a class="seq-go" href="#/carnet/${q.id}/groupe">📝 ${esc(q.titre)}</a>`).join('')}</div></div>` : ''}
       <div class="section-title"><h2>Mes niveaux</h2></div>
       <a class="panel lv-resume page-enter" href="#/carnet/niveaux">
-        ${FAMILLES.map(f => `<span class="lv-r" style="--fc:${f.couleur}"><small>${esc(f.court || f.titre)}</small>${nv[f.id] ? `<b class="tag" style="background:${NIVEAUX[nv[f.id]].couleur}">${nv[f.id]}</b>` : '<b class="muted">—</b>'}</span>`).join('')}
+        ${FAMILLES.map(f => `<span class="lv-r" style="--fc:${f.couleur}"><small>${esc(f.court || f.titre)}</small>${lettreDuCode(nv[f.id]) ? `<b class="tag" style="background:${NIVEAUX[lettreDuCode(nv[f.id])].couleur}">${nv[f.id]}</b>` : '<b class="muted">—</b>'}</span>`).join('')}
         <span class="arrow">Mettre à jour ›</span></a>
       <div class="section-title"><h2>Mes fiches</h2></div>
       <div class="grid info-grid page-enter">${PAGES.map(q => {
@@ -660,8 +662,8 @@ async function pageGroupe(pageId) {
 // ------------------------------------------------------------------ espace professeur
 let filtreClasse = '';       // classe affichée dans le tableau de réussite (gardée pendant la visite)
 let voirAnciens = true;
-const lettreDe = (niveaux, f) => { const n = niveaux && niveaux[f] && niveaux[f].niv; return NIVEAUX[n] ? n : ''; };
-const tagNiv = n => n ? `<span class="tag" style="background:${NIVEAUX[n].couleur}">${n}</span>` : '<span class="muted">—</span>';
+const lettreDe = (niveaux, f) => { const n = niveaux && niveaux[f] && niveaux[f].niv; return lettreDuCode(n) ? n : ''; }; // code « B2 » (ou ancienne lettre seule)
+const tagNiv = n => n ? `<span class="tag" style="background:${NIVEAUX[n[0]].couleur}">${n}</span>` : '<span class="muted">—</span>';
 
 export async function pageAdmin(vue, id) {
   const { app, $, esc, setAccent } = ctx;
@@ -783,7 +785,7 @@ export async function pageAdmin(vue, id) {
   if (filtreClasse && !classes.includes(filtreClasse)) filtreClasse = '';
   const vues = lignes.filter(e => !filtreClasse || (e.classe || '') === filtreClasse)
     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'));
-  const compteDe = (f, n) => vues.filter(e => lettreDe(e.niveaux, f.id) === n).length;
+  const compteDe = (f, n) => vues.filter(e => lettreDe(e.niveaux, f.id)[0] === n).length;
   app.innerHTML = `${tete('Tableau <em>de réussite</em>', 'Le plus haut niveau validé par chaque élève dans les 6 familles. Mis à jour dès qu’un élève enregistre ses niveaux. Touche un élève pour le détail.')}${onglets('reussite')}
     <div class="rt-outils">
       <label>Classe <select id="rt-classe"><option value="">Toutes (${lignes.length})</option>${classes.map(c => `<option value="${esc(c)}" ${c === filtreClasse ? 'selected' : ''}>${esc(c || 'sans classe')}</option>`).join('')}</select></label>

@@ -39,6 +39,10 @@ Bibliothèque de gymnastique au sol pour les élèves de 4e de Gabin (professeur
 - Valses et Healy : `caler` (exporté par `liaisons.js`) + `drive` → la main d'appui reste fixe ; la main libre se décolle (coude plié) pendant le quart de tour.
 - Healy : l'épaule s'ouvre dans le même sens jusqu'à l'appui dorsal (180 → 236 → 278°), jamais par-devant (`-40` faisait tourner les bras de 216°).
 
+### Gradation A1, A2… et points clés (09/12/2026, demandes de Gabin)
+- **Codes** : dans chaque famille et chaque niveau, figures rangées de la plus simple à la plus difficile (`GRADATION` en bas de `js/data/familles.js`) → `e.code` = « B1 », « B2 »… affiché partout (cartes, fiche figure, recherche, filmer). Dans « Mes niveaux » et l'espace professeur, on touche le CODE de la figure la plus difficile validée (stocké tel quel : `niveaux.<famille>.niv = "B2"` ; les anciennes lettres seules restent lisibles). Base : `supabase/gymeps-codes-niveaux.sql` (installé le 09/12/2026 : règle `^[A-E][1-9]?$`). ⚠ Insérer une figure au milieu d'un niveau décale les codes déjà enregistrés par les élèves : l'ajouter en fin de niveau ou prévenir Gabin. Tableau de réussite : totaux par lettre.
+- **Point clé** : `js/data/points-cles.js` (une phrase par figure + `moment` = début du texte d'une phase). Bandeau « ⭐ Point clé » juste SOUS l'animation (pas par-dessus : il cachait les jambes), jaune et clignotant pendant cette phase (`Player` option `cle`). Toute nouvelle figure doit avoir son point clé.
+
 ## Publier
 Avant chaque `git push` : `npm run version` (empreinte de chaque fichier JS / CSS dans `index.html` : carte d’import + `?v=`). Sans ça, un navigateur peut garder d’anciens fichiers et mélanger les versions → page vide (vu sur Opera le 26/11/2026). Filet de sécurité : si `window.__gymReady` (fin de app.js) n’est pas posé après 5 s, la page propose « Recharger ».
 

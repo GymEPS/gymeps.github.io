@@ -36,8 +36,8 @@ function target(kind, b, c) {
     const e = elById(b);
     if (!e) return null;
     const anims = e.variantes ? e.variantes.map(v => ({ nom: v.nom, anim: v.anim })) : [{ nom: e.nom, anim: e.anim }];
-    return { titre: e.nom, sous: `${e.fam.titre} · difficulté ${e.niv} (${NIVEAUX[e.niv].nom.toLowerCase()})`, niv: e.niv, couleur: e.fam.couleur,
-      anims, criteres: e.criteres, back: `#/element/${e.id}`, backLabel: 'la fiche de la figure', prof: e.prof,
+    return { titre: e.nom, sous: `${e.fam.titre} · difficulté ${e.code} (${NIVEAUX[e.niv].nom.toLowerCase()})`, niv: e.niv, couleur: e.fam.couleur,
+      anims, criteres: e.criteres, cle: e.cle, back: `#/element/${e.id}`, backLabel: 'la fiche de la figure', prof: e.prof,
       entrainement: e.entrainement ? `#/element/${e.entrainement}` : e.fiche && e.fiche.remediations.length ? `#/element/${e.id}` : null };
   }
   return null;
@@ -82,7 +82,7 @@ function pagePicker() {
         return `<section class="an-fam" style="--fc:${f.couleur}"><h2>${esc(f.titre)}</h2><div class="grid el-grid">${els.map(e => `
           <a class="el-card" href="#/analyse/element/${e.id}">
             <canvas data-anim="${e.anim}" data-accent="${f.couleur}" aria-hidden="true"></canvas>
-            <div class="el-body"><h3>${esc(e.nom)}</h3>${lvlTag(e.niv)}</div></a>`).join('')}</div></section>`;
+            <div class="el-body"><h3>${esc(e.nom)}</h3>${lvlTag(e.code)}</div></a>`).join('')}</div></section>`;
       }).join('') || '<p class="muted">Aucune figure trouvée.</p>';
         lazyThumbs(list);
   };
@@ -149,7 +149,7 @@ function pageCompare(T, kind, b, c) {
   const loadModel = k => {
     C.resetPlayers();
     holder.innerHTML = '';
-    P = mountPlayer(holder, T.anims[k].anim, T.couleur, { view: 'profil' });
+    P = mountPlayer(holder, T.anims[k].anim, T.couleur, { view: 'profil', cle: T.cle });
     if (P && live.video) { P.playing = false; P.updatePlay(); syncModel(); }
   };
   app.querySelectorAll('[data-variant]').forEach(btn => (btn.onclick = () => {
