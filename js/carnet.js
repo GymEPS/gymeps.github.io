@@ -662,6 +662,7 @@ async function pageGroupe(pageId) {
 // ------------------------------------------------------------------ espace professeur
 let filtreClasse = '';       // classe affichée dans le tableau de réussite (gardée pendant la visite)
 let voirAnciens = true;
+let famValider = '';          // famille affichée dans « Valider » (gardée pendant la visite)
 const lettreDe = (niveaux, f) => { const n = niveaux && niveaux[f] && niveaux[f].niv; return lettreDuCode(n) ? n : ''; }; // code « B2 » (ou ancienne lettre seule)
 const tagNiv = n => n ? `<span class="tag" style="background:${NIVEAUX[n[0]].couleur}">${n}</span>` : '<span class="muted">—</span>';
 
@@ -674,9 +675,12 @@ export async function pageAdmin(vue, id) {
   let data;
   try { data = await appel('gymeps_admin_liste'); } catch (e) { app.innerHTML = `<div class="page-head"><div><h1>Oups</h1><p>${esc(e.message)}</p></div></div>`; return; }
   const eleves = data.eleves || [], anciens = data.anciens || [];
+  for (const e of [...eleves, ...anciens]) e.niveaux = e.niveaux || {};
   const date = s => s ? new Date(s).toLocaleDateString('fr-FR') : '—';
   const onglets = actif => `<nav class="filters static ad-onglets">
     <a class="chip ${actif === 'reussite' ? 'on' : ''}" href="#/admin">🏅 Tableau de réussite</a>
+    <a class="chip ${actif === 'valider' ? 'on' : ''}" href="#/admin/valider">✅ Valider en séance</a>
+    <a class="chip ${actif === 'bilan' ? 'on' : ''}" href="#/admin/bilan">📊 Bilan de classe</a>
     <a class="chip ${actif === 'fiches' ? 'on' : ''}" href="#/admin/fiches">📝 Fiches</a>
     <a class="chip ${actif === 'eleves' ? 'on' : ''}" href="#/admin/eleves">👥 Élèves (${eleves.length})</a></nav>`;
   const tete = (titre, sous) => `
@@ -773,6 +777,85 @@ export async function pageAdmin(vue, id) {
       ${boutonsCompte()}`;
     brancherCompte(() => pageAdmin('eleves')); brancherGroupe(() => pageAdmin('eleves'));
     $('#ad-q').oninput = ev => { const q = ev.target.value.toLowerCase().trim(); app.querySelectorAll('.ad-row').forEach(r => (r.hidden = q && !r.dataset.k.includes(q))); };
+    return;
+  }
+
+  const classesDe = liste => [...new Set(liste.map(e => e.classe || ''))].sort((a, b) => a.localeCompare(b, 'fr'));
+  const choixClasse = (liste, total) => `<label>Classe <select id="rt-classe"><option value="">Toutes (${total})</option>${classesDe(liste).map(c => `<option value="${esc(c)}" ${c === filtreClasse ? 'selected' : ''}>${esc(c || 'sans classe')}</option>`).join('')}</select></label>`;
+
+  // ---- valider en séance (demande de Gabin 12/12/2026) : une famille, toute la classe, un geste par élève
+  if (vue === 'valider') {
+    if (filtreClasse && !classesDe(eleves).includes(filtreClasse)) filtreClasse = '';
+    if (!FAMILLES.some(f => f.id === famValider)) famValider = FAMILLES[0].id;
+    const dessiner = () => {
+      const f = FAMILLES.find(x => x.id === famValider);
+      const liste = eleves.filter(e => !filtreClasse || (e.classe || '') === filtreClasse)
+        .sort((a, b) => a.nom.localeCompare(b.nom, 'fr') || a.prenom.localeCompare(b.prenom, 'fr'));
+      const info = e => { const v = lettreDe(e.niveaux, f.id), d = e.niveaux[f.id] && e.niveaux[f.id].date; return v ? esc(texteNiveau(f, v)) + (d ? ' · le ' + new Date(d).toLocaleDateString('fr-FR') : '') : 'pas encore de niveau'; };
+      app.innerHTML = `${tete('Valider <em>en séance</em>', 'Choisis la famille, puis touche pour chaque élève le code de la figure la plus difficile qu’il vient de réussir. Ça s’enregistre tout seul. Touche une 2e fois un code pour l’enlever.')}${onglets('valider')}
+        <div class="rt-outils">${choixClasse(eleves, eleves.length)}<input class="ad-search" id="va-q" type="search" placeholder="Chercher un élève…" aria-label="Chercher un élève"></div>
+        <nav class="filters static va-fams">${FAMILLES.map(x => `<button type="button" class="chip ${x.id === f.id ? 'on' : ''}" data-fam="${x.id}" style="--fc:${x.couleur}">${esc(x.court || x.titre)}</button>`).join('')}</nav>
+        ${legendeNiveaux()}
+        <form class="lv-page" id="va-form" autocomplete="off"><section class="panel lv-fam" style="--fc:${f.couleur}"><h2>${esc(f.titre)}</h2>
+          ${liste.map(e => `<div class="lv-el va-el" data-k="${esc((e.prenom + ' ' + e.nom).toLowerCase())}"><b class="gr-nom">${esc(e.prenom)} ${esc(e.nom)}</b>${choixNiveau(f, lettreDe(e.niveaux, f.id), 'v:' + e.id)}<small class="muted lv-info" data-i="${e.id}">${info(e)}</small></div>`).join('') || '<p class="muted">Aucun élève dans cette classe.</p>'}
+        </section></form>
+        ${boutonsCompte()}`;
+      brancherCompte(() => pageAdmin('valider')); brancherGroupe(() => pageAdmin('valider'));
+      $('#rt-classe').onchange = ev => { filtreClasse = ev.target.value; dessiner(); };
+      $('#va-q').oninput = ev => { const q = ev.target.value.toLowerCase().trim(); app.querySelectorAll('.va-el').forEach(r => (r.hidden = q && !r.dataset.k.includes(q))); };
+      app.querySelectorAll('[data-fam]').forEach(b => (b.onclick = () => { famValider = b.dataset.fam; dessiner(); }));
+      const form = $('#va-form');
+      form.onsubmit = ev => ev.preventDefault();
+      brancherDecocher(form);
+      const minut = {};
+      form.addEventListener('input', ev => {
+        const i = ev.target; if (i.type !== 'radio') return;
+        const id = i.name.slice(2), el = eleves.find(x => x.id === id), etat = form.querySelector(`[data-i="${id}"]`);
+        const val = (new FormData(form).get(i.name)) || '';
+        if (etat) etat.textContent = '…';
+        clearTimeout(minut[id]);
+        minut[id] = setTimeout(async () => {
+          try {
+            await appel('gymeps_admin_niveaux', { p_compte: id, p_niveaux: { [f.id]: val } }); // les autres familles ne bougent pas
+            if (val) el.niveaux[f.id] = { niv: val, date: new Date().toISOString().slice(0, 10) }; else delete el.niveaux[f.id];
+            if (etat) etat.textContent = (val ? texteNiveau(f, val) + ' · aujourd’hui' : 'pas encore de niveau') + ' ✓';
+          } catch (e) { if (etat) etat.textContent = '⚠️ ' + e.message; }
+        }, 500);
+      });
+    };
+    dessiner();
+    return;
+  }
+
+  // ---- bilan de classe (demande de Gabin 12/12/2026) : où les élèves bloquent, figure par figure
+  if (vue === 'bilan') {
+    const tous = [...eleves, ...(voirAnciens ? anciens : [])];
+    if (filtreClasse && !classesDe(tous).includes(filtreClasse)) filtreClasse = '';
+    const vus = tous.filter(e => !filtreClasse || (e.classe || '') === filtreClasse);
+    const N = vus.length;
+    // rang de la figure la plus difficile validée (-1 = rien) ; ancienne lettre seule = 1re figure de ce niveau
+    const rangDe = (f, e) => { const v = lettreDe(e.niveaux, f.id); if (!v) return -1; const k = f.elements.findIndex(x => x.code === v); return k >= 0 ? k : f.elements.findIndex(x => x.niv === v[0]); };
+    const stats = FAMILLES.map(f => {
+      const rangs = vus.map(e => rangDe(f, e));
+      const figs = f.elements.map((e, i) => ({ e, ok: rangs.filter(r => r >= i).length, suivant: i ? rangs.filter(r => r === i - 1).length : 0 })); // sans niveau : pas compté comme « bloqué »
+      const bloque = figs.reduce((m, x) => (x.suivant > (m ? m.suivant : 0) ? x : m), null);
+      return { f, figs, bloque, sans: rangs.filter(r => r < 0).length };
+    });
+    const pct = n => (N ? Math.round(100 * n / N) : 0);
+    const points = stats.filter(s => s.bloque).sort((a, b) => b.bloque.suivant - a.bloque.suivant);
+    app.innerHTML = `${tete('Bilan <em>de classe</em>', 'Pour chaque figure : combien d’élèves l’ont validée, et pour combien c’est la prochaine étape. Les figures où le plus d’élèves attendent sont celles à retravailler.')}${onglets('bilan')}
+      <div class="rt-outils">${choixClasse(tous, tous.length)}${anciens.length ? `<label class="auth-check"><input type="checkbox" id="rt-anciens" ${voirAnciens ? 'checked' : ''}><span>Avec les ${anciens.length} élève(s) de l’ancien formulaire</span></label>` : ''}</div>
+      ${N ? `<section class="panel bi-points"><h2>🎯 À retravailler en priorité</h2><p class="muted small">Dans chaque famille, la figure qui est la prochaine étape du plus grand nombre d’élèves (${N} élève(s)).</p>
+        <ol>${points.map(s => `<li style="--fc:${s.f.couleur}"><b>${esc(s.f.court || s.f.titre)}</b> : ${tagNiv(s.bloque.e.code)} <a href="#/element/${s.bloque.e.id}">${esc(s.bloque.e.nom)}</a> <span class="muted">· prochaine étape de ${s.bloque.suivant} élève(s)</span></li>`).join('') || '<li class="muted">Aucun niveau enregistré.</li>'}</ol></section>
+      ${stats.map(s => `<section class="panel bi-fam" style="--fc:${s.f.couleur}"><h2>${esc(s.f.titre)} <small class="muted">${s.sans ? `· ${s.sans} sans niveau` : ''}</small></h2>
+        ${s.figs.map(x => `<div class="bi-row ${s.bloque && x === s.bloque ? 'bi-bloque' : ''}">${tagNiv(x.e.code)}<a class="bi-nom" href="#/element/${x.e.id}">${esc(x.e.nom)}</a>
+          <div class="bi-bar" title="${x.ok} élève(s) sur ${N}"><i style="width:${pct(x.ok)}%"></i></div><span class="bi-ok">${x.ok}/${N}</span>
+          <span class="bi-suiv">${x.suivant ? `🎯 ${x.suivant}` : ''}</span></div>`).join('')}</section>`).join('')}` : '<p class="muted">Aucun élève dans cette classe.</p>'}
+      <p class="muted small">Barre = élèves qui ont validé cette figure ou une plus difficile de la famille. 🎯 = élèves pour qui c’est la prochaine figure (ceux qui n’ont encore aucun niveau dans la famille ne sont pas comptés). Un ancien niveau sans code (« C » seul) compte comme la 1re figure de ce niveau.</p>
+      ${boutonsCompte()}`;
+    brancherCompte(() => pageAdmin('bilan')); brancherGroupe(() => pageAdmin('bilan'));
+    $('#rt-classe').onchange = ev => { filtreClasse = ev.target.value; pageAdmin('bilan'); };
+    const an = $('#rt-anciens'); if (an) an.onchange = () => { voirAnciens = an.checked; pageAdmin('bilan'); };
     return;
   }
 

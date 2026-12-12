@@ -37,7 +37,7 @@ function target(kind, b, c) {
     if (!e) return null;
     const anims = e.variantes ? e.variantes.map(v => ({ nom: v.nom, anim: v.anim })) : [{ nom: e.nom, anim: e.anim }];
     return { titre: e.nom, sous: `${e.fam.titre} · difficulté ${e.code} (${NIVEAUX[e.niv].nom.toLowerCase()})`, niv: e.niv, couleur: e.fam.couleur,
-      anims, criteres: e.criteres, cle: e.cle, back: `#/element/${e.id}`, backLabel: 'la fiche de la figure', prof: e.prof,
+      anims, criteres: e.criteres, cle: e.cle, secu: e.prof ? 'Seulement avec le professeur, qui fait la parade. Jamais seul·e.' : '', back: `#/element/${e.id}`, backLabel: 'la fiche de la figure', prof: e.prof,
       entrainement: e.entrainement ? `#/element/${e.entrainement}` : e.fiche && e.fiche.remediations.length ? `#/element/${e.id}` : null };
   }
   return null;
@@ -149,7 +149,7 @@ function pageCompare(T, kind, b, c) {
   const loadModel = k => {
     C.resetPlayers();
     holder.innerHTML = '';
-    P = mountPlayer(holder, T.anims[k].anim, T.couleur, { view: 'profil', cle: T.cle });
+    P = mountPlayer(holder, T.anims[k].anim, T.couleur, { view: 'profil', cle: T.cle, secu: T.secu });
     if (P && live.video) { P.playing = false; P.updatePlay(); syncModel(); }
   };
   app.querySelectorAll('[data-variant]').forEach(btn => (btn.onclick = () => {

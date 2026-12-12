@@ -16,7 +16,7 @@ const PAUSE_END = 0.9; // s d'arrêt sur la position finale avant de recommencer
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export class Player {
-  constructor(root, { id, def, accent = '#22d3ee', suit, compact = false, view = 'profil', follow = false, cle = null }) {
+  constructor(root, { id, def, accent = '#22d3ee', suit, compact = false, view = 'profil', follow = false, cle = null, secu = '' }) {
     this.b = baked(id, def);
     this.follow = follow;
     if (follow) {
@@ -49,6 +49,7 @@ export class Player {
         <div class="pl-phase" aria-live="polite"></div>
         <div class="pl-hint">Fais glisser pour tourner autour</div>
       </div>
+        ${secu ? `<div class="pl-secu" role="note"><span class="pl-cle-ico" aria-hidden="true">🛡️</span><span><b>Sécurité</b> ${String(secu).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</span></div>` : ''}
         ${cle ? `<div class="pl-cle" role="note"><span class="pl-cle-ico" aria-hidden="true">⭐</span><span><b>Point clé</b> ${String(cle.texte).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</span></div>` : ''}
       <div class="pl-bar">
         <button class="pl-btn pl-play" aria-label="Pause"></button>

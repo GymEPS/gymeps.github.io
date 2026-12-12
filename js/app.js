@@ -143,7 +143,6 @@ function pageElement(id) {
         ${e.variantes ? `<div class="variants">${e.variantes.map((v, k) => `<button class="chip ${k === 0 ? 'on' : ''}" data-variant="${v.anim}">${esc(v.nom)}</button>`).join('')}</div>` : ''}
         <div id="player"></div>
         <a class="an-link" href="#/analyse/element/${e.id}">🎥 Filmer un camarade et comparer avec cette animation</a>
-        ${e.prof ? `<div class="warn">⚠️ Élément à travailler uniquement avec le professeur et une parade.</div>` : ''}
       </div>
       <aside>
         <div class="panel"><h2>Critères de réalisation</h2><ul class="checks">${e.criteres.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>
@@ -166,7 +165,7 @@ function pageElement(id) {
   const load = animId => {
     players.forEach(p => p.destroy()); players = [];
     holder.innerHTML = '';
-    const p = mountPlayer(holder, animId, f.couleur, { cle: e.cle });
+    const p = mountPlayer(holder, animId, f.couleur, { cle: e.cle, secu: e.prof ? 'Seulement avec le professeur, qui fait la parade. Jamais seul·e.' : '' });
     if (!p) return;
     phasesEl.innerHTML = p.b.phases.map((ph, k) => `<li><button data-i="${k}">${esc(ph.label)}</button></li>`).join('');
     phasesEl.querySelectorAll('button').forEach(b => (b.onclick = () => p.seek(p.b.phases[+b.dataset.i].t + 0.001, true)));

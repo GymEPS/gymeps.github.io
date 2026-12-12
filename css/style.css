@@ -175,6 +175,26 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; outline: none; }
 .pl-phase b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--fc); color: #0b1020; font-size: 14px; text-shadow: none; }
 /* point clé (09/12/2026) : bandeau en bas de l'animation, GRAND et jaune pendant la phase où il compte */
 .pl-cle { display: flex; gap: 10px; align-items: center; margin: 0 10px; padding: 10px 14px; min-height: 58px; border-radius: 14px; background: rgba(11, 16, 32, .78); border: 2px solid #facc15; color: #fde68a; font-size: 18px; font-weight: 700; line-height: 1.25; transition: background .25s, color .25s; }
+/* sécurité (12/12/2026) : figures « avec le professeur », bandeau rouge sous l'animation */
+.pl-secu { display: flex; gap: 10px; align-items: center; margin: 0 10px 8px; padding: 10px 14px; border-radius: 14px; background: #7f1d1d; border: 2px solid #f87171; color: #fee2e2; font-size: 17px; font-weight: 700; line-height: 1.25; }
+.pl-secu b { color: #fca5a5; text-transform: uppercase; font-size: .8em; letter-spacing: .04em; margin-right: 6px; }
+/* espace professeur : valider en séance, bilan de classe (12/12/2026) */
+.va-fams { margin-bottom: 10px; }
+.va-fams .chip { min-height: 52px; font-size: 17px; }
+.va-fams .chip.on { background: var(--fc); border-color: var(--fc); color: #0b1020; }
+.va-el .gr-nom { min-width: 180px; }
+.bi-points ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 8px; font-size: 17px; }
+.bi-points li b { color: var(--fc); }
+.bi-fam h2 { color: var(--fc); }
+.bi-row { display: grid; grid-template-columns: 52px minmax(140px, 1.3fr) 2fr 58px 58px; gap: 10px; align-items: center; padding: 7px 6px; border-radius: 10px; }
+.bi-row + .bi-row { border-top: 1px solid var(--line); }
+.bi-row.bi-bloque { background: color-mix(in srgb, var(--fc) 16%, transparent); }
+.bi-nom { color: var(--text); font-weight: 600; }
+.bi-bar { height: 14px; border-radius: 7px; background: var(--bg2); overflow: hidden; }
+.bi-bar i { display: block; height: 100%; background: var(--fc); }
+.bi-ok { font-weight: 700; text-align: right; }
+.bi-suiv { font-weight: 800; }
+@media (max-width: 700px) { .bi-row { grid-template-columns: 48px 1fr 54px 50px; } .bi-bar { grid-column: 2 / -1; grid-row: 2; } }
 .pl-cle b { color: #facc15; text-transform: uppercase; font-size: .8em; letter-spacing: .04em; margin-right: 6px; }
 .pl-cle-ico { font-size: 1.3em; }
 .pl-cle.now { background: #facc15; color: #0b1020; animation: cle-pulse 1s ease-in-out infinite; }
