@@ -1,10 +1,10 @@
 // Famille des MAINTIENS (positions tenues 2 secondes).
-import { KW, chain, hold } from './pose.js';
+import { K, KW, chain, hold } from './pose.js';
 import { ST, ST_UP, HANDS, ALL4, finish } from './blocks.js';
 
 /** Entrer dans une position, la tenir 2", en sortir. */
 function tenue(into, pose, label, { holdT = 2, out, extraProps } = {}) {
-  const k = chain(into, hold([KW(0, pose, { label })], holdT, { label: 'Tenir 2 secondes' }), out || finish(0.7));
+  const k = chain(into, hold([pose.shR ? K(0, pose, { label }) : KW(0, pose, { label })], holdT, { label: 'Tenir 2 secondes' }), out || finish(0.7));
   return { keys: k, thumb: into[into.length - 1].t + 0.6, props: extraProps };
 }
 
@@ -37,11 +37,11 @@ export const equilibreFessier = () => tenue(
   { out: [KW(0, {}), KW(0.7, { lean: -10, T: -10, th: 138, sn: 42, an: 0, ff: 1, ar: 40, fa: 40, sha: 6 }, { label: 'Reposer les pieds' })] });
 
 export const chandelle = () => tenue(
-  [KW(0, { ...ST, lean: -90, T: -90, th: 90, sn: 90, ar: 90, fa: 90, ff: 0, hf: 1, an: 40 }, { label: 'Allongé sur le dos, bras au sol', plant: HANDS }),
-    KW(0.6, { lean: -150, T: -95, th: 130, sn: 60, ar: 90, fa: 90, an: 45 }, { label: 'Rouler en arrière, genoux vers le front' }),
-    KW(1.3, { lean: -165, T: -160, th: 175, sn: 175, ar: 95, fa: 95, an: 55, nk: 60, hf: 1 }, { label: 'Corps aligné vers le plafond, bras au sol' })],
+  [KW(0, { ...ST, lean: -90, T: -90, th: 90, sn: 90, ar: 90, fa: 90, ff: 0, hf: 1, an: 40 }, { label: 'Allongé sur le dos, bras au sol', plant: HANDS, sol: ['shR', 'shL'] }),
+    KW(0.65, { lean: -140, T: -108, th: 215, sn: 95, ar: 90, fa: 90, an: 45, nk: 25 }, { label: 'Rouler en arrière, genoux vers le front' }),
+    KW(1.4, { lean: -165, T: -160, th: 175, sn: 175, ar: 95, fa: 95, an: 55, nk: 60, hf: 1 }, { label: 'Corps aligné vers le plafond, bras au sol' })],
   { lean: -165, T: -160, th: 175, sn: 175, ar: 95, fa: 95, an: 55, nk: 60, hf: 1 }, 'Chandelle : épaules et bras au sol, corps aligné',
-  { out: [KW(0, {}), KW(0.7, { lean: -150, T: -95, th: 130, sn: 60, nk: 20 }), KW(1.4, { lean: -90, T: -90, th: 90, sn: 90, ar: 90, fa: 90, nk: 0, hf: 0 }, { label: 'Dérouler le dos', plant: [] })] });
+  { out: [KW(0, {}), KW(0.7, { lean: -140, T: -108, th: 215, sn: 95, nk: 25 }, { label: 'Plier les genoux, dérouler le dos doucement' }), KW(1.3, { lean: -100, T: -92, th: 140, sn: 60, nk: 8 }), KW(1.9, { lean: -90, T: -90, th: 90, sn: 90, ar: 90, fa: 90, nk: 0 }, { label: 'S’allonger, dos au sol' })] });
 
 export const pont = () => tenue(
   [KW(0, { ...ST, lean: -95, T: -90, th: 140, sn: 0, ar: 240, fa: 30, ff: 1, hf: 1, nk: 0 }, { label: 'Sur le dos, pieds près des fesses, mains à plat près des oreilles', plant: ALL4 }),
@@ -61,11 +61,14 @@ export const equerre = () => tenue(
   { lean: 15, T: 30, th: 100, sn: 100, ar: 5, fa: 5, an: 55 }, 'Équerre : seules les mains au sol, jambes tendues',
   { out: [KW(0, {}), KW(0.6, { lean: -10, T: 0, th: 90, sn: 90, ar: 0, fa: 0 }), KW(1.0, {}, { plant: [] })] });
 
+// Positions calculées (22/12/2026) pour que la main tienne VRAIMENT la cheville pendant toute l'extension : la jambe monte au-dessus de l'horizontale.
+const Y_TENU = { roll: -7, l1b: 0, l2b: 0, l1f: 0, l2f: 0, hpR: [0, 125, 0], knR: 0, anR: 50, fR: 0, hpL: [0, 0, 0], knL: 0, shR: [-70, 90, 0], elR: 4, shL: [0, 88, 0], elL: 0 };
 export const yBalance = () => tenue(
-  [KW(0, { ...ST, ar: 10, fa: 20 }, { label: 'Départ debout' }),
-    KW(0.6, { ...ST, thR: 70, snR: -40, hpaR: 30, arR: 60, faR: 60, shaR: 30, arL: 90, faL: 90, shaL: 85 }, { label: 'Attraper le pied' }),
-    KW(1.3, { ...ST, roll: -8, thR: 10, snR: 10, hpaR: 95, hpr: 30, arR: 0, faR: 0, shaR: 72, arL: 90, faL: 90, shaL: 85, anR: 55, fR: 0 }, { label: 'Tendre la jambe sur le côté' })],
-  { roll: -8, thR: 10, snR: 10, hpaR: 100, arR: 0, faR: 0, shaR: 70, arL: 90, faL: 90, shaL: 85, anR: 55, fR: 0 }, 'Y : jambe libre tendue, cheville tenue dans la main');
+  [KW(0, { ...ST, ar: 10, fa: 20 }, { label: 'Départ debout', plant: ['footR', 'footL'] }),
+    K(0.7, { roll: -3, l1f: 6, l2f: 6, hpR: [10, 50, 80], knR: 100, anR: 20, fR: 0, shR: [-10, 50, 0], elR: 3, shL: [0, 60, 0], elL: 0 }, { label: 'Attraper le pied', plant: ['footL'] }),
+    K(1.2, { roll: -6, l1b: 12, l2b: 12, l1f: 6, l2f: 6, hpR: [40, 80, 80], knR: 65, anR: 35, shR: [-70, 70, 0], elR: 3, shL: [0, 85, 0] }, { label: 'Tendre la jambe sur le côté' }),
+    K(1.7, Y_TENU)],
+  Y_TENU, 'Y : jambe libre tendue, cheville tenue dans la main', { out: [KW(0, {}), K(0.5, { roll: -3, l1b: 0, l2b: 0, hpR: [10, 50, 30], knR: 40, anR: 20, shR: [0, 60, 0], shL: [0, 80, 0] }), KW(1.05, { ...ST_UP, l1b: 0, l2b: 0 }, { label: 'Finir debout, bras en haut', plant: ['footR', 'footL'] })] });
 
 export const grandEcart = () => tenue(
   [KW(0, { ...ST, ar: 90, fa: 90, sha: 85 }, { label: 'Départ en fente' }),

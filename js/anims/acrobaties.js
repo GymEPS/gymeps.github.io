@@ -1,15 +1,16 @@
 // Famille des ACROBATIES + éléments des progressions (roue, rondade, saut de mains, saltos, flip…).
 // Angles RELATIFS (K) : ils restent justes quand le corps tourne sur lui-même (yaw), ce que demandent roue et rondade.
 // lean = rotation dans le plan du déplacement (+ = vers l'avant, tête vers +X) ; yaw = tour autour de l'axe du corps.
-import { K, chain } from './pose.js';
+import { K, KW, chain } from './pose.js';
 import { HANDS, ALL4, runHurdle } from './blocks.js';
+import { rouler } from './roule.js';
 
 const STAND_UP = { sp: 0, nk: 0, sh: [176, 10, 0], el: 0, wr: 0, hp: [0, 0, 0], kn: 0, an: 0, ff: 1, hf: 0, lean: 0, yaw: 0, roll: 0 };
 const LUNGE = { ...STAND_UP, sp: 4, hpL: [52, 0, 0], knL: 60, hpR: [-24, 0, 0], knR: 0, anR: 25, fR: 0.5 };
 const C = (t = 0) => K(t, {}); // « on continue » (raccord entre deux morceaux)
 
-const start = (label = 'Départ debout, bras en haut') => [K(0, STAND_UP, { label }), K(0.45, LUNGE, { label: 'Grande fente avant, bras alignés avec le dos' })];
-const lungeFromHurdle = () => [C(0), K(0.3, { ...LUNGE }, { label: 'Grande fente avant' })];
+const start = (label = 'Départ debout, bras en haut') => [K(0, STAND_UP, { label, plant: ['footR', 'footL'] }), K(0.22, { ...STAND_UP, sp: 2, hpL: [42, 0, 0], knL: 64, hpR: [-6, 0, 0], knR: 0 }, { plant: ['footR'] }), K(0.5, LUNGE, { label: 'Grande fente avant, bras alignés avec le dos', plant: ['footL'], garde: ['footR'] })];
+const lungeFromHurdle = () => [C(0), K(0.24, { ...LUNGE, hpR: [-28, 0, 0] }, { label: 'Grande fente avant', plant: ['footL'], garde: ['footR'] })];
 
 // ---------------------------------------------------------------- roue
 /** Partie « renversée » d'une roue (de la fente à la réception pieds décalés). L = rotation déjà faite. */
@@ -31,24 +32,24 @@ export const roueDouble = () => ({
   keys: chain(start(), roueCore(), [C(0), K(0.25, { lean: 360, hpL: [30, 10, 0], knL: 30, hpR: [-10, 30, 0] }, { label: 'Se replacer en fente' })], roueCore(360, { second: true }), [C(0), K(0.5, {})]),
   thumb: 1.36,
 });
-export const sursautRoue = () => ({ keys: chain(runHurdle(1), lungeFromHurdle(), roueCore(), [C(0), K(0.5, {})]), thumb: 2.4 });
+export const sursautRoue = () => ({ keys: chain(runHurdle(1, { pied: true }), lungeFromHurdle(), roueCore(), [C(0), K(0.5, {})]), thumb: 2.4 });
 
 // ---------------------------------------------------------------- rondade
 function rondadeCore(L = 0) {
   return [
     C(0),
     K(0.33, { lean: L + 50, yaw: -45, sp: 4, hpL: [35, 5, 0], knL: 45, fL: 1, hpR: [-40, 15, 0], knR: 0, anR: 50, fR: 0, sh: [176, 12, 0] }, { label: 'Lancer la jambe arrière tendue' }),
-    K(0.53, { lean: L + 100, yaw: -78, hpL: [12, 10, 0], knL: 12, hpR: [-15, 25, 0], hL: 1, wrL: 85 }, { label: 'Poser les mains en tournant les épaules', plant: ['handL', 'footL'] }),
-    K(0.7, { lean: L + 145, yaw: -115, hpL: [0, 18, 0], knL: 0, anL: 45, fL: 0, hpR: [0, 18, 0], hR: 1, wrR: 85 }, { plant: HANDS }),
-    K(0.85, { lean: L + 180, yaw: -148, hp: [0, 2, 0], sp: -5, an: 55 }, { label: 'Assembler les jambes à la verticale' }),
-    K(0.97, { lean: L + 214, yaw: -176, hp: [34, 2, 0], sp: 12, nk: 5, sh: [176, 8, 0] }, { label: 'Pousser fort dans les épaules, rentrer les pieds sous soi', plant: [], fly: 0.28 }),
-    K(1.07, { lean: L + 272, yaw: -180, hp: [62, 2, 0], kn: 12, sp: 14, nk: 5, sh: [176, 8, 0], an: 30 }),
-    K(1.17, { lean: L + 330, yaw: -180, hp: [40, 2, 0], kn: 35, an: 0, ff: 1, sp: 5, nk: 0, hf: 0, wr: 0, sh: [176, 8, 0] }, { label: 'Réception pieds joints, face au départ', land: true }),
+    K(0.57, { lean: L + 100, yaw: -78, hpL: [12, 10, 0], knL: 12, hpR: [-15, 25, 0], hL: 1, wrL: 85 }, { label: 'Poser les mains en tournant les épaules', plant: ['handL', 'footL'] }),
+    K(0.79, { lean: L + 145, yaw: -115, hpL: [0, 18, 0], knL: 0, anL: 45, fL: 0, hpR: [0, 18, 0], hR: 1, wrR: 85 }, { plant: HANDS }),
+    K(0.97, { lean: L + 180, yaw: -148, hp: [0, 2, 0], sp: -5, an: 55 }, { label: 'Assembler les jambes à la verticale' }),
+    K(1.12, { lean: L + 214, yaw: -172, hp: [34, 2, 0], sp: 12, nk: 5, sh: [176, 8, 0] }, { label: 'Pousser fort dans les épaules, rentrer les pieds sous soi', plant: [], fly: 0.28 }),
+    K(1.24, { lean: L + 272, yaw: -180, hp: [62, 2, 0], kn: 12, sp: 14, nk: 5, sh: [176, 8, 0], an: 30 }),
+    K(1.38, { lean: L + 330, yaw: -180, hp: [40, 2, 0], kn: 35, an: 0, ff: 1, sp: 5, nk: 0, hf: 0, wr: 0, sh: [176, 8, 0] }, { label: 'Réception pieds joints, face au départ', land: true }),
   ];
 }
 const standAfter = (L, yaw) => [C(0), K(0.45, { ...STAND_UP, lean: L, yaw }, { label: 'Finir debout, bras en haut' })];
-export const rondade = () => ({ keys: chain(start(), rondadeCore(), standAfter(360, -180)), thumb: 1.3 });
-export const sursautRondade = () => ({ keys: chain(runHurdle(1), lungeFromHurdle(), rondadeCore(), standAfter(360, -180)), thumb: 2.3 });
+export const rondade = () => ({ charge: 7, keys: chain(start(), rondadeCore(), standAfter(360, -180)), thumb: 1.3 });
+export const sursautRondade = () => ({ charge: 7, keys: chain(runHurdle(1, { pied: true }), lungeFromHurdle(), rondadeCore(), standAfter(360, -180)), thumb: 2.3 });
 
 /** Saut en extension en rebond (après une rondade : on recule dans le sens du déplacement). */
 const rebondSaut = (L, yaw) => [
@@ -58,10 +59,10 @@ const rebondSaut = (L, yaw) => [
   K(0.52, { lean: L + 12, yaw, hp: [40, 0, 0], kn: 45, an: 0, ff: 1, sh: [120, 8, 0] }, { land: true, label: 'Réception amortie' }),
   K(0.95, { ...STAND_UP, lean: L, yaw }),
 ];
-export const rondadeSaut = () => ({ keys: chain(runHurdle(1), lungeFromHurdle(), rondadeCore(), rebondSaut(360, -180)), thumb: 2.3 });
-export const rondadeTrampo = () => ({
-  props: [{ k: 'wedge', at: 'plant:handL', ref: 'wrL', dx: -0.3, x0: 0, x1: 0.62, z0: -0.45, z1: 0.45, h0: 0.22, h1: 0.4, color: '#1e293b' }],
-  keys: chain(runHurdle(1), lungeFromHurdle(), rondadeCore(), standAfter(360, -180)),
+export const rondadeSaut = () => ({ charge: 7, keys: chain(runHurdle(1, { pied: true }), lungeFromHurdle(), rondadeCore(), rebondSaut(360, -180)), thumb: 2.3 });
+export const rondadeTrampo = () => ({ charge: 9,
+  props: [{ k: 'wedge', at: 'plant:handL', ref: 'wrL', dx: -0.3, x0: 0, x1: 0.62, z0: -0.65, z1: 0.65, h0: 0.14, h1: 0.3, color: '#1e293b' }],
+  keys: chain(runHurdle(1, { pied: true }), lungeFromHurdle(), rondadeCore(), standAfter(360, -180)),
   thumb: 2.3,
 });
 
@@ -84,16 +85,16 @@ function flipCore(L, s, yaw, { fromStand = true } = {}) {
   );
   return k;
 }
-export const flip = () => ({ keys: chain([K(0, STAND_UP, { label: 'Départ debout' })], flipCore(0, 1, 0), [C(0), K(0.45, { ...STAND_UP, lean: -360 }, { label: 'Finir debout' })]), thumb: 1.1 });
-export const rondadeFlip = () => ({
-  keys: chain(runHurdle(1), lungeFromHurdle(), rondadeCore(), flipCore(360, -1, -180, { fromStand: false }), rebondSaut(720, -180)),
+export const flip = () => ({ charge: 7, keys: chain([K(0, STAND_UP, { label: 'Départ debout' })], flipCore(0, 1, 0), [C(0), K(0.45, { ...STAND_UP, lean: -360 }, { label: 'Finir debout' })]), thumb: 1.1 });
+export const rondadeFlip = () => ({ charge: 7,
+  keys: chain(runHurdle(1, { pied: true }), lungeFromHurdle(), rondadeCore(), flipCore(360, -1, -180, { fromStand: false }), rebondSaut(720, -180)),
   thumb: 2.3,
 });
 
 /** Rondade puis tomber sur le dos (sur la fosse) – remédiation du flip. */
-export const rondadeTomberDos = () => ({
+export const rondadeTomberDos = () => ({ charge: 7,
   props: [{ k: 'box', at: 'land#2', ref: 'anR', dx: 0.55, x0: 0, x1: 2.2, z0: -0.9, z1: 0.9, h: 0.5, color: '#1d4ed8' }],
-  keys: chain(runHurdle(1), lungeFromHurdle(), rondadeCore(),
+  keys: chain(runHurdle(1, { pied: true }), lungeFromHurdle(), rondadeCore(),
     [C(0), K(0.15, { lean: 356, yaw: -180, hp: [0, 0, 0], kn: 0, an: 40, ff: 0, sp: 0, sh: [178, 8, 0] }, { label: 'Arriver jambes tendues en déséquilibre arrière, rebondir', fly: 0.6 }),
       K(0.45, { lean: 420, yaw: -180, sp: -8 }), K(0.62, { lean: 448, yaw: -180, an: 40 }, { land: true, label: 'Tomber à plat dos, gainé' }), K(1.1, {})]),
   thumb: 2.5,
@@ -143,14 +144,14 @@ function saltoArriereCore(L, s, yaw, { arms = true, flight = 0.7, dist = 0.25 } 
   );
   return k;
 }
-export const saltoArriere = ({ props, flight = 0.7 } = {}) => ({
+export const saltoArriere = ({ props, flight = 0.7 } = {}) => ({ charge: 7,
   keys: chain([K(0, STAND_UP, { label: 'Départ debout, bras alignés avec le dos' })], saltoArriereCore(0, 1, 0, { flight }), [C(0), K(0.5, { ...STAND_UP, lean: -360 }, { label: 'Finir debout' })]),
   props, thumb: 0.95,
 });
 export const saltoArriereTrampo = () => saltoArriere({ flight: 0.85, props: [{ k: 'box', x0: -0.6, x1: 0.6, z0: -0.6, z1: 0.6, h: 0.12, color: '#111827' }, { k: 'box', x0: -2.4, x1: -0.6, z0: -0.9, z1: 0.9, h: 0.12, color: '#2563eb' }] });
 export const saltoArriereTremplin = () => saltoArriere({ flight: 0.78, props: [{ k: 'wedge', x0: -0.35, x1: 0.35, z0: -0.35, z1: 0.35, h0: 0.2, h1: 0.06, color: '#b45309' }, { k: 'box', x0: -2.4, x1: -0.4, z0: -0.9, z1: 0.9, h: 0.15, color: '#2563eb' }] });
-export const rondadeSalto = () => ({
-  keys: chain(runHurdle(1), lungeFromHurdle(), rondadeCore(), saltoArriereCore(360, -1, -180, { arms: false, flight: 0.72, dist: 0.35 }), [C(0), K(0.5, { ...STAND_UP, lean: 720, yaw: -180 }, { label: 'Finir debout' })]),
+export const rondadeSalto = () => ({ charge: 7,
+  keys: chain(runHurdle(1, { pied: true }), lungeFromHurdle(), rondadeCore(), saltoArriereCore(360, -1, -180, { arms: false, flight: 0.72, dist: 0.35 }), [C(0), K(0.5, { ...STAND_UP, lean: 720, yaw: -180 }, { label: 'Finir debout' })]),
   thumb: 2.8,
 });
 /** Saut arrière sur plan incliné (trampoline) puis roulade arrière – salto arrière B. */
@@ -186,12 +187,12 @@ const STACK = (x0, h = 0.45, len = 2.2) => ({ k: 'box', x0, x1: x0 + len, z0: -0
 const TRAMP = (at, dx = -0.22) => ({ k: 'wedge', at: 'land', ref: 'anR', dx, x0: 0, x1: 0.7, z0: -0.4, z1: 0.4, h0: 0.25, h1: 0.45, color: '#111827' });
 const TREMPLIN = (at, dx = -0.4) => ({ k: 'wedge', at: 'land', ref: 'anR', dx, x0: 0, x1: 0.75, z0: -0.35, z1: 0.35, h0: 0.05, h1: 0.22, color: '#b45309' });
 
-export const saltoAvant = () => ({ keys: chain(runHurdle(3), saltoAvantCore(0), standAfter(360, 0)), thumb: 2.1 });
-export const saltoAvantTremplin = () => ({
+export const saltoAvant = () => ({ charge: 7, keys: chain(runHurdle(3), saltoAvantCore(0), standAfter(360, 0)), thumb: 2.1 });
+export const saltoAvantTremplin = () => ({ charge: 7,
   props: [TREMPLIN(1.4), { ...STACK(0, 0.22), at: 'land', ref: 'anR', dx: 0.9 }],
   keys: chain(runHurdle(3), saltoAvantCore(0, { flight: 0.78, dist: 1.2 }), standAfter(360, 0)), thumb: 2.1,
 });
-export const saltoAvantTrampo = ({ seated = false } = {}) => ({
+export const saltoAvantTrampo = ({ seated = false } = {}) => ({ charge: 7,
   props: [TRAMP(0.95), { ...STACK(0, 0.5), at: 'land', ref: 'anR', dx: 0.6 }],
   keys: chain(runHurdle(1), saltoAvantCore(0, { flight: 0.82, dist: 1.25, seated }), seated ? [C(0), K(0.5, { lean: 345, sp: 30, hp: [100, 0, 0], kn: 120, an: 0, ff: 1, sh: [110, 10, 0] }, { label: 'Se relever' }), K(1.0, { ...STAND_UP, lean: 360 })] : standAfter(360, 0)), thumb: 1.5,
 });
@@ -202,11 +203,8 @@ function angeCore({ high = false, dist = 1.0, flight = 0.5 } = {}) {
     K(0.12, { lean: 10, sp: -4, hp: [-4, 0, 0], kn: 0, an: 50, ff: 0, sh: [170, 8, 0] }, { label: 'Impulsion 2 pieds, jambes tendues, bras levés', fly: dist }),
     K(0.12 + flight * 0.5, { lean: high ? 60 : 48, sp: high ? 25 : -12, nk: high ? 20 : -10, hp: [high ? 30 : -8, 0, 0], an: 55, sh: [high ? 120 : 150, 8, 0] }, { label: high ? 'Dos arrondi, bras vers le tapis' : 'Corps aligné et gainé en l’air' }),
     K(0.12 + flight, { lean: 100, sp: 15, nk: 20, hp: [15, 0, 0], sh: [150, 8, 0], el: 5, hf: 1, wr: 80 }, { land: true, plant: HANDS, label: 'Regarder les mains se poser, amortir avec les bras' }),
-    K(0.42 + flight, { lean: 135, sp: 50, nk: 48, hp: [60, 0, 0], kn: 30, sh: [160, 10, 0], el: 105 }, { label: 'Rentrer la tête (menton / poitrine), rouler' }),
-    K(0.75 + flight, { lean: 210, sp: 60, nk: 40, hp: [128, 0, 0], kn: 140, an: 30, sh: [70, 10, 0], el: 30, hf: 0, wr: 0 }, { plant: [] }),
-    K(1.08 + flight, { lean: 300, sp: 52, nk: 25, hp: [128, 0, 0], kn: 140, an: 0, ff: 0.6, sh: [100, 8, 0], el: 10 }),
-    K(1.36 + flight, { lean: 342, sp: 42, nk: 10, hp: [106, 0, 0], kn: 122, ff: 1, sh: [125, 8, 0], el: 0 }, { label: 'Fléchir les jambes le plus tard possible, se relever' }),
-    K(1.85 + flight, { ...STAND_UP, lean: 360 }, { label: 'Finir debout' }),
+    K(0.38 + flight, { lean: 138, sp: 62, nk: 60, hp: [50, 3, 0], kn: 5, sh: [95, 8, 0], el: 118, wr: 88 }, { label: 'Rentrer la tête (menton / poitrine), rouler' }),
+    ...rouler({ de: 0.12 }).map(k => ({ ...k, t: k.t + 0.52 + flight })),
   ];
 }
 export const sautAnge = () => ({ keys: chain(runHurdle(3), angeCore()), thumb: 2.2 });
@@ -230,23 +228,25 @@ function sautMainsCore({ dist = 0.95 } = {}) {
     K(1.45, { ...STAND_UP, lean: 360 }),
   ];
 }
-export const sautMains = () => ({ keys: chain(runHurdle(1), lungeFromHurdle(), sautMainsCore()), thumb: 2.35 });
-export const sautMainsTrampo = () => ({
+export const sautMains = () => ({ charge: 7, keys: chain(runHurdle(1, { pied: true }), lungeFromHurdle(), sautMainsCore()), thumb: 2.35 });
+export const sautMainsTrampo = () => ({ charge: 9,
   props: [{ k: 'box', at: 'plant:handL', ref: 'wrL', dx: -0.3, x0: 0, x1: 0.7, z0: -0.4, z1: 0.4, h: 0.32, color: '#111827' }, { ...STACK(0, 0.3, 2.4), at: 'plant:handL', ref: 'wrL', dx: 0.75 }],
-  keys: chain(runHurdle(1), lungeFromHurdle(), sautMainsCore({ dist: 1.15 })), thumb: 2.35,
+  keys: chain(runHurdle(1, { pied: true }), lungeFromHurdle(), sautMainsCore({ dist: 1.15 })), thumb: 2.35,
 });
 
-export const sautTete = () => ({
+export const sautTete = () => ({ charge: 7,
   keys: [
-    K(0, STAND_UP, { label: 'Départ debout' }),
-    K(0.45, { lean: 70, sp: 45, nk: 35, hp: [118, 0, 0], kn: 0, sh: [150, 10, 0], el: 70, hf: 1, wr: 85 }, { label: 'Mains et front au sol, jambes tendues', plant: ALL4 }),
-    K(0.85, { lean: 150, sp: 40, nk: 30, hp: [128, 0, 0], kn: 0, an: 50, ff: 0 }, { label: 'Basculer : bassin au-dessus de la tête', plant: HANDS }),
-    K(1.02, { lean: 214, sp: -20, nk: -10, hp: [-18, 0, 0], sh: [180, 8, 0], el: 0 }, { label: 'Ouvrir fort les hanches, pousser sur les bras', plant: [], fly: 0.55 }),
-    K(1.26, { lean: 284, sp: -30, hp: [-15, 0, 0], sh: [188, 8, 0], hf: 0, wr: 0, nk: -10 }),
-    K(1.46, { lean: 346, sp: -12, nk: 0, hp: [28, 0, 0], kn: 34, an: 0, ff: 1, sh: [178, 8, 0] }, { land: true, label: 'Réception debout, jambes serrées' }),
-    K(1.9, { ...STAND_UP, lean: 360 }),
+    K(0, STAND_UP, { label: 'Départ debout', plant: ['footR', 'footL'] }),
+    KW(0.5, { ...STAND_UP, lean: 30, T: 48, th: 62, sn: -34, ar: 70, fa: 70, ff: 1, nk: 0 }, { label: 'Fléchir, poser les mains devant soi' }),
+    KW(0.95, { lean: 66, T: 108, th: 48, sn: -28, ar: 30, fa: 4, sha: 12, hf: 1, wr: 85, nk: 12, ff: 0.6, an: 20 }, { label: 'Mains et front au sol, un triangle', plant: ALL4 }),
+    KW(1.35, { lean: 98, T: 152, th: 24, sn: 8, ar: -62, fa: 14, nk: 10, an: 35, ff: 0.2 }, { label: 'Jambes tendues, bassin au-dessus de la tête', garde: ['footR', 'footL'], plant: HANDS }),
+    KW(1.7, { lean: 142, T: 186, th: -30, sn: -30, ar: -80, fa: 8, nk: 5, an: 50, ff: 0 }, { label: 'Basculer en avant, jambes encore basses' }),
+    K(1.95, { lean: 212, sp: -12, nk: -10, hp: [-16, 0, 0], kn: 0, sh: [172, 8, 0], el: 8, wr: 60 }, { label: 'Ouvrir fort les hanches, pousser sur les bras', plant: [], fly: 0.6 }),
+    K(2.18, { lean: 284, sp: -26, hp: [-14, 0, 0], sh: [186, 8, 0], el: 0, hf: 0, wr: 0, nk: -10 }),
+    K(2.4, { lean: 346, sp: -10, nk: 0, hp: [24, 0, 0], kn: 32, an: 0, ff: 1, sh: [178, 8, 0] }, { land: true, label: 'Réception debout, jambes serrées' }),
+    K(2.9, { ...STAND_UP, lean: 360 }),
   ],
-  thumb: 1.05,
+  thumb: 1.95,
 });
 
 // ---------------------------------------------------------------- souplesses / pont
@@ -262,28 +262,32 @@ export const souplesseAvant = () => ({
   thumb: 1.62,
 });
 
-function kickoverCore(Lb) {
-  return [C(0),
-    K(0.45, { lean: Lb, sp: -110, nk: -40, hpR: [100, 0, 0], knR: 0, anR: 50, fR: 0, hpL: [30, 0, 0], knL: 40, sh: [188, 8, 0], el: 0, hf: 1, wr: 85 }, { label: 'Pont : lever la jambe libre tendue', plant: ['handR', 'handL', 'footL'] }),
-    K(0.85, { lean: -180, sp: -25, nk: -25, hpR: [80, 0, 0], hpL: [-50, 0, 0], knL: 0, anL: 50, fL: 0 }, { label: 'Pousser sur la jambe d’appui : les jambes passent par-dessus', plant: HANDS }),
-    K(1.2, { lean: -262, sp: -45, hpR: [110, 0, 0], hpL: [-40, 0, 0], anR: 0, fR: 0.6 }, { label: 'Poser un pied, puis l’autre', plant: ['handR', 'handL', 'footR'] }),
-    K(1.55, { lean: -325, sp: -25, nk: -10, hpR: [30, 0, 0], hpL: [-55, 0, 0], fR: 1, hf: 0.4 }, { plant: ['footR'] }),
-    K(1.95, { lean: -360, sp: 0, nk: 0, hpR: [0, 0, 0], hpL: [-35, 0, 0], kn: 0, anL: 50, fL: 0, hf: 0, wr: 0, sh: [176, 10, 0] }, { label: 'Se redresser, bras en haut', plant: [] }),
-    K(2.35, { ...STAND_UP, lean: -360 }),
-  ];
-}
+/** Du pont au retour debout (réécrit le 21/12/2026) : une jambe monte, l'autre pousse, passage jambes écartées au-dessus des mains, un pied se pose puis on se redresse.
+ * Angles vus de profil : la jambe droite part devant (70°), passe à la verticale (180°) et redescend derrière les mains (330°). */
+const kickover = () => [C(0),
+  KW(0.5, { lean: -58, T: -158, thR: 135, snR: 135, anR: 55, fR: 0, thL: 62, snL: 5, ar: -12, fa: -12, hf: 1, wr: 85, nk: -35 }, { label: 'Pont : lever la jambe libre tendue', plant: [...HANDS, 'footL'] }),
+  KW(0.95, { lean: -112, T: -172, thR: 205, snR: 205, thL: 100, snL: 96, anL: 45, fL: 0, ar: -2, fa: -2, nk: -28 }, { label: 'Pousser sur la jambe d’appui : les jambes passent par-dessus', plant: HANDS }),
+  KW(1.25, { lean: -172, T: -182, thR: 250, snR: 250, thL: 150, snL: 150, anL: 55, ar: 2, fa: 2, nk: -20 }),
+  KW(1.55, { lean: -232, T: -206, thR: 292, snR: 292, anR: 20, thL: 195, snL: 195, ar: 6, fa: 6, nk: -12 }, { label: 'Poser un pied, puis l’autre' }),
+  KW(1.85, { lean: -284, T: -254, thR: 332, snR: 326, anR: 0, fR: 1, thL: 240, snL: 240, ar: 12, fa: 12, nk: -5 }, { plant: [...HANDS, 'footR'] }),
+  KW(2.25, { lean: -325, T: -308, thR: 350, snR: 348, thL: 270, snL: 270, ar: 128, fa: 128, hf: 0, wr: 0, nk: 0 }, { plant: ['footR'] }),
+  KW(2.7, { lean: -360, T: -360, thR: 360, snR: 360, thL: 328, snL: 328, anL: 45, ar: 178, fa: 178 }, { label: 'Se redresser, bras en haut' }),
+  K(3.1, { ...STAND_UP, lean: -360 }, { plant: [] }),
+];
+const PONT1 = { lean: -42, T: -150, ar: -20, fa: -20, sha: 10, nk: -42, hf: 1, wr: 85 };
 export const souplesseArriere = () => ({
-  keys: chain([K(0, { ...STAND_UP, hpR: [25, 0, 0], anR: 50, fR: 0 }, { label: 'Debout sur une jambe, bras en haut' }),
-    K(0.6, { lean: -30, sp: -80, nk: -40, hpR: [45, 0, 0], sh: [192, 8, 0] }, { label: 'Pousser le bassin devant, se cambrer, regarder les mains' }),
-    K(1.0, { lean: -88, sp: -112, hpR: [80, 0, 0], hf: 1, wr: 85 }, { label: 'Poser les mains : pont sur une jambe', plant: ['handR', 'handL', 'footL'] })],
-  kickoverCore(-88)),
-  thumb: 1.5,
+  keys: chain([K(0, { ...STAND_UP, hpR: [22, 0, 0], anR: 50, fR: 0 }, { label: 'Debout sur une jambe, bras en haut', plant: ['footL'] }),
+    KW(0.45, { lean: -8, T: -32, thR: 32, snR: 32, anR: 50, fR: 0, thL: 6, snL: -2, ar: 206, fa: 206, sha: 10, nk: -22 }, { label: 'Pousser le bassin devant, se cambrer, regarder les mains' }),
+    KW(0.9, { lean: -26, T: -98, thR: 62, snR: 62, thL: 28, snL: -8, ar: 274, fa: 274, sha: 10, nk: -38, wr: 30 }),
+    KW(1.3, { ...PONT1, thR: 100, snR: 100, thL: 62, snL: -2 }, { label: 'Poser les mains : pont sur une jambe', plant: [...HANDS, 'footL'] })],
+  kickover()),
+  thumb: 1.8,
 });
 export const pontRevenir = () => ({
-  keys: chain([K(0, { lean: -90, sp: 0, nk: 0, hp: [50, 0, 0], kn: 90, an: 0, ff: 1, sh: [170, 12, 0], el: 130, wr: 60, hf: 1 }, { label: 'Départ sur le dos, mains près des oreilles', plant: ALL4 }),
-    K(0.9, { lean: -42, sp: -112, nk: -40, hp: [26, 0, 0], kn: 62, sh: [188, 8, 0], el: 0 }, { label: 'Venir en pont : bras tendus' })],
-  kickoverCore(-42)),
-  thumb: 1.7,
+  keys: chain([KW(0, { lean: -95, T: -90, th: 140, sn: 0, an: 0, ar: 240, fa: 30, ff: 1, hf: 1, nk: 0 }, { label: 'Départ sur le dos, mains près des oreilles', plant: ALL4 }),
+    KW(1.0, { ...PONT1, th: 70, sn: -4 }, { label: 'Venir en pont : bras tendus' }), KW(1.4, {})],
+  kickover()),
+  thumb: 1.9,
 });
 
 /** Roue sur un obstacle (mains sur la caisse en largeur) – roue A ; en longueur – roue B. */

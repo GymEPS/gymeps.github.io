@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>Planche</title><style>body{margin:0;background:#0b1020;color:#cbd5e1;font:13px system-ui}canvas{display:block}b{color:#fff}</style><div id="o"></div>
+<script type="module">
+const q = new URLSearchParams(location.search), site = q.get('site'), R = new URL('../../../' + site + '/js/', location.href).href;
+const [{ Stage3D }, { frameAt, bakeDef }, { animDef }, { VIEWS }, { lire }] = await Promise.all(['engine/render3d.js', 'engine/skeleton.js', 'anims/index.js', 'engine/render.js'].map(p => import(R + p)).concat(import('./lecture.mjs')));
+const pc = site === 'CrossFitEPS' ? (await import(R + 'engine/charges.js')).poserCharges : null, n = +(q.get('n') || 20), c = +(q.get('c') || 10), w = +(q.get('w') || 150), h = +(q.get('h') || 135);
+// « a__b__c » : les figures enchaînées, comme dans « Mon enchaînement » (Gym EPS)
+const suite = async L => { const [{ charger }, { enchainer }] = await Promise.all([import(R + 'engine/calcul.js'), import(R + 'engine/enchainer.js')]); await charger(L); return enchainer(L.map(a => ({ anim: a, nom: a }))); };
+try { for (const it of q.get('q').split(',')) for (const vue of (q.get('v') || 'profil').split(',')) {
+  const old = it.startsWith('-'), id = it.replace(/^-/, ''), b = id.includes('__') ? await suite(id.split('__')) : old ? bakeDef(animDef(id)) : lire(await (await fetch('sortie/' + site + '/' + id + '.json')).json(), pc), v = VIEWS[vue], a = +(q.get('a') || 0), z = +(q.get('b') || b.T);
+  const t0 = document.createElement('div'); t0.innerHTML = `<b>${old ? 'ANCIEN ' : ''}${id}</b> ${vue} ${b.T.toFixed(1)} s · ${b.phases.map(p => p.t.toFixed(2) + ' ' + p.label).join(' · ')}`; t0.style.cssText = `width:${c * w}px;padding:2px 4px;box-sizing:border-box`; o.append(t0);
+  const cv = document.createElement('canvas'); cv.width = c * w; cv.height = Math.ceil(n / c) * h; o.append(cv); const g = cv.getContext('2d'); g.font = '11px system-ui';
+  let haut = 1.2; for (const f of b.frames) for (const k in f.P) haut = Math.max(haut, f.P[k][1] + 0.1); haut = +(q.get('top') || haut);
+  const l = haut * w / h / 2, fitB = { frames: [{ P: { head: [-l, haut / 2, 0], toR: [l, 0, 0], toL: [l, 0, 0], fiR: [0, haut, 0], fiL: [0, 0, 0], root: [0, .5, 0], knR: [0, .5, 0], knL: [0, .5, 0] } }], props: [] };
+  const st = new Stage3D(b, { suit: old ? '#f59e0b' : '#22d3ee' }), oc = document.createElement('canvas'); oc.width = w; oc.height = h; const og = oc.getContext('2d');
+  for (let i = 0; i < n; i++) { const t = a + (z - a) * i / (n - 1), f = frameAt(b, t); (b.props || []).forEach((p, j) => { if (p.de !== undefined) st.propsGroup.children[j].visible = t >= p.de && t <= p.a; }); st.draw(og, w, h, 1, f, { yaw: v.yaw, pitch: v.pitch, center: [f.P.root[0], haut / 2, 0], fitB, pad: 0.02 }); const x = (i % c) * w, y = Math.floor(i / c) * h; g.drawImage(oc, x, y); g.fillStyle = '#94a3b8'; g.fillText(t.toFixed(2), x + 3, y + 11); }
+} } catch (e) { o.insertAdjacentHTML('beforeend', '<pre>' + e.stack + '</pre>'); }
+window.__fini = o.firstElementChild.offsetWidth + 'x' + o.offsetHeight;
+</script>

@@ -2,12 +2,13 @@
 // - glissement : un pied / une main posé au sol (bas à moins de 2 cm de la surface sur 2 images) qui avance de plus de 8 mm par image ;
 // - dérive : déplacement horizontal total du bassin, pour repérer les figures « sur place » qui se promènent.
 import { animDef, ANIM_IDS } from '../js/anims/index.js';
-import { bakeDef, surfaceAt } from '../js/engine/skeleton.js';
+import { surfaceAt } from '../js/engine/skeleton.js';
+import { cuire } from './cuit.mjs';
 
 const TIPS = { toR: 0.016, toL: 0.016, heR: 0.024, heL: 0.024, fiR: 0.012, fiL: 0.012, wrR: 0.028, wrL: 0.028 };
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ANIM_IDS;
 for (const id of ids) {
-  const b = bakeDef(animDef(id));
+  const b = cuire(id);
   const F = b.frames;
   let slide = 0, slideMax = 0, where = '';
   const bad = [];

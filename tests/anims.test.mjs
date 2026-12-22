@@ -5,7 +5,8 @@
 // - les segments gardent leur longueur (pas de bras qui s'étire) ;
 // - toutes les animations utilisées par les données existent.
 import { animDef, ANIM_IDS, hasAnim } from '../js/anims/index.js';
-import { bakeDef, surfaceAt, BODY } from '../js/engine/skeleton.js';
+import { surfaceAt, BODY } from '../js/engine/skeleton.js';
+import { cuire, calcule } from './cuit.mjs';
 import { THEMES } from '../js/data/progressions.js';
 import { FAMILLES } from '../js/data/familles.js';
 
@@ -26,7 +27,7 @@ const KIT_IDS = [];
 for (const t of THEMES) for (const n of t.niveaux) for (const a of [n.anim, ...n.remediations.map(r => r.anim)]) if (a.includes('+') && !KIT_IDS.includes(a)) KIT_IDS.push(a);
 for (const id of [...ANIM_IDS, ...KIT_IDS]) {
   let b;
-  try { b = bakeDef(animDef(id)); } catch (e) { console.log('ERREUR', id, e.message); fails++; continue; }
+  try { b = cuire(id); } catch (e) { console.log('ERREUR', id, e.message); fails++; continue; }
   let worst = 0, where = '', stretch = 0, nan = false, cross = 0, crossAt = '';
   for (const f of b.frames) {
     for (const k in f.P) {

@@ -2,7 +2,8 @@
 import { FAMILLES, NIVEAUX, ELEMENT_DE_PROGRESSION } from './data/familles.js';
 import { SECURITE, VALIDATION } from './data/progressions.js';
 import { animDef } from './anims/index.js';
-import { buildSequence } from './anims/sequence.js';
+import { charger, animsDe } from './engine/calcul.js';
+import { enchainer } from './engine/enchainer.js';
 import { Player, thumbnail } from './engine/player.js';
 import { initAnalyse, pageAnalyse, analyseCleanup, analyseHref } from './comparer.js';
 import { initCarnet, pageConnexion, pageCarnet, pageAdmin } from './carnet.js';
@@ -49,7 +50,7 @@ function lazyThumbs(root) {
       const def = animDef(id);
       if (!def) continue;
       const run = () => thumbnail(c, id, def, { accent: c.dataset.accent, view: c.dataset.view || 'trois' });
-      (window.requestIdleCallback || (f => setTimeout(f, 16)))(run);
+      charger([id]).then(() => (window.requestIdleCallback || (f => setTimeout(f, 16)))(run));
     }
   }, { rootMargin: '200px' });
   root.querySelectorAll('canvas[data-anim]').forEach(c => thumbsIO.observe(c));
@@ -318,14 +319,16 @@ function pageEnchainement(fromHash) {
     try { await navigator.clipboard.writeText(url); $('#seq-link').textContent = '✓ Lien copié'; } catch { prompt('Copie ce lien :', url); }
     setTimeout(() => { const b = $('#seq-link'); if (b) b.textContent = '🔗 Copier le lien'; }, 2000);
   };
-  $('#seq-go').onclick = () => {
+  $('#seq-go').onclick = async () => {
     const items = st.order.filter(f => st.pick[f]).map(f => { const e = elById(st.pick[f]); return { anim: e.anim, nom: e.nom }; });
     if (items.length < 2) return;
+    await charger(items.map(x => x.anim));
+    if (!$('#seq-player')) return;
     players.forEach(p => p.destroy()); players = [];
     const holder = $('#seq-player');
     holder.innerHTML = '';
     const id = 'seq:' + items.map(x => x.anim).join(',');
-    const p = new Player(holder, { id, def: buildSequence(items), accent: '#f59e0b', view: 'trois', follow: true });
+    const p = new Player(holder, { id, def: enchainer(items), accent: '#f59e0b', view: 'trois', follow: true });
     players.push(p);
     holder.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
@@ -343,6 +346,13 @@ function pageNotFound() {
 }
 
 // ------------------------------------------------------------------ navigation
+/** Charge les mouvements de la page (≈ 5 Ko chacun), puis l'affiche. */
+let tour = 0;
+async function naviguer() {
+  const n = ++tour, [a, b, c] = location.hash.replace(/^#\/?/, '').split('#')[0].split('/'), e = a === 'element' ? elById(b) : a === 'analyse' ? elById(c) : null;
+  await charger(!a ? ['rondade'] : e ? animsDe(e) : []);
+  if (n === tour) route();
+}
 function route() {
   cleanup();
   const h = location.hash.replace(/^#\/?/, '').split('#')[0];
@@ -376,8 +386,8 @@ function setFab(href, hide) { if (!fab) return; if (href) fab.href = href; if (h
 initAnalyse({ app, $, esc, elById, FAMILLES, NIVEAUX, LEVEL_COLORS, lvlTag, setAccent, lazyThumbs, mountPlayer, pageNotFound,
   resetPlayers: () => { players.forEach(p => p.destroy()); players = []; } });
 initCarnet({ app, $, esc, setAccent });
-window.addEventListener('hashchange', route);
-route();
+window.addEventListener('hashchange', naviguer);
+naviguer();
 
 // ------------------------------------------------------------------ recherche
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

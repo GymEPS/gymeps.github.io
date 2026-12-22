@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Planche</title><style>body{margin:0;background:#0b1020;color:#cbd5e1;font:12px system-ui}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { roulade2 } from './roulade2.mjs'; import { Stage3D } from '../js/engine/render3d.js'; import { frameAt, bakeDef } from '../js/engine/skeleton.js'; import { animDef } from '../js/anims/index.js'; import { VIEWS } from '../js/engine/render.js';
+const q = new URLSearchParams(location.search), b = q.get('old') ? bakeDef(animDef('roulade-avant')) : roulade2();
+const n = +(q.get('n') || 24), c = +(q.get('c') || 6), w = +(q.get('w') || 190), h = +(q.get('h') || 175), cv = document.getElementById('c'); cv.width = c * w; cv.height = Math.ceil(n / c) * h; const g = cv.getContext('2d');
+const st = new Stage3D(b, { suit: '#22d3ee' }), v = VIEWS[q.get('v') || 'profil'], a = +(q.get('a') || 0), z = +(q.get('b') || b.T);
+const fitB = { frames: [{ P: { head: [-0.62, 1.05, 0], toR: [0.62, 0, 0], toL: [0.62, 0, 0], fiR: [0, +(q.get('top')||1.1), 0], fiL: [0, 0, 0], root: [0, .5, 0], knR: [0, 0.5, 0], knL: [0, 0.5, 0] } }], props: [] };
+const o = document.createElement('canvas'); o.width = w; o.height = h; const og = o.getContext('2d');
+for (let i = 0; i < n; i++) { const t = a + (z - a) * i / (n - 1), f = frameAt(b, t); st.draw(og, w, h, 1, f, { yaw: v.yaw, pitch: v.pitch, center: [f.P.root[0], 0.5, 0], fitB }); const x = (i % c) * w, y = Math.floor(i / c) * h; g.drawImage(o, x, y); g.fillStyle = '#94a3b8'; g.fillText(t.toFixed(2), x + 4, y + 12); }
+</script>

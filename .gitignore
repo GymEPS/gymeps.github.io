@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 supabase/.temp/
+outils/bio/planches/
+outils/bio/sortie/

@@ -89,7 +89,7 @@ export const ressortTendu = () => ({
       KW(0.65, { lean: 120, T: 112, th: 10, sn: 10, ar: 8, fa: 8, an: 10, ff: 0.6, nk: -10 }, { label: 'Jambes tendues tout au long' }),
       KW(0.85, { lean: 112, T: 118, th: 4, sn: 4, ar: 10, fa: 10, an: 0, ff: 1 }, { label: 'Pieds près des mains, jambes tendues', plant: ALL4 })],
     hold([KW(0, {})], 0.4),
-    [KW(0, {}), KW(0.7, { ...ST_UP }, { label: 'Se redresser', plant: [] })],
+    [KW(0, {}), KW(0.4, { ...ST, lean: 62, T: 76, ar: 60, fa: 60, hf: 0, wr: 0 }, { plant: [] }), KW(1.0, { ...ST_UP }, { label: 'Se redresser' })],
   ),
   thumb: 0.6,
 });

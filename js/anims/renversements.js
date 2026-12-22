@@ -2,6 +2,7 @@
 import { K, KW, chain, hold } from './pose.js';
 import { ST, ST_UP, HANDS, ALL4, up, toLunge, lungeToATR, atrToLunge, finish } from './blocks.js';
 import { caler } from './liaisons.js';
+import { rouler } from './roule.js';
 
 const SQUAT = { ...ST, lean: 22, T: 42, th: 82, sn: -32, ar: 55, fa: 60, ff: 1 };
 const HANDS_DOWN = { ...ST, lean: 40, T: 78, th: 92, sn: -24, ar: 14, fa: 14, hf: 1, wr: 80, ff: 1, nk: -10 };
@@ -67,12 +68,10 @@ export const atrRoulade = ({ props } = {}) => ({
   keys: chain(
     toLunge(), lungeToATR(), hold([KW(0, ATR)], 0.35, { label: 'ATR aligné, jambes serrées' }),
     [KW(0, ATR),
-      KW(0.35, { lean: 196, T: 200, th: -150, sn: -150, ar: 30, fa: 30, nk: 30, an: 50 }, { label: 'Déséquilibrer vers l’avant, rentrer la tête' }),
-      KW(0.65, { lean: 210, T: 225, th: -120, sn: -150, ar: -62, fa: 38, nk: 50 }, { label: 'Plier les bras, poser la nuque' }),
-      KW(1.0, { lean: 270, T: 300, th: 30, sn: -110, ar: 150, fa: 150, nk: 40, an: 30, hf: 0, wr: 0 }, { plant: [], label: 'Rouler dos rond' }),
-      KW(1.35, { lean: 320, T: 360, th: 85, sn: -55, ar: 100, fa: 100, nk: 20, an: 0, ff: 0.6 }),
-      KW(1.65, { lean: 342, T: 382, th: 78, sn: -32, ar: 120, fa: 120, nk: 0, ff: 1 }, { label: 'Se relever sans les mains' }),
-      KW(2.15, { ...ST_UP, lean: 360, T: 360 }, { label: 'Finir debout, bras en haut' })],
+      K(0.4, { lean: 184, sp: 8, nk: 25, hp: [2, 0, 0], kn: 0, an: 50, ff: 0, sh: [170, 8, 0], el: 25, wr: 80, hf: 1 }, { label: 'Déséquilibrer vers l’avant, rentrer la tête' }),
+      K(0.8, { lean: 176, sp: 42, nk: 60, hp: [35, 0, 0], kn: 0, an: 50, sh: [110, 8, 0], el: 118, wr: 88 }, { label: 'Plier les bras, poser la nuque' }),
+      K(1.0, { lean: 186, sp: 58, nk: 45, hp: [85, 2, 0], kn: 40, an: 45, sh: [95, 8, 0], el: 100, wr: 60, hf: 0.4 }, { plant: [], roule: true, label: 'Rouler dos rond' })],
+    rouler({ de: 0.24 }).map((k, i) => (i ? { ...k, t: k.t + 0.2 } : { ...k, t: 0.2 })).reduce((o, k) => [...o, k], [K(0, {})]),
   ),
   props, thumb: 1.7,
 });
@@ -173,7 +172,7 @@ export const placementDosAtrMur = () => ({
 
 /** ATR dos au mur (arrivée des talons contre le tapis au mur). */
 export const atrDosMur = () => ({
-  props: [{ k: 'box', x0: 2.33, x1: 2.63, z0: -0.9, z1: 0.9, h: 2.0, color: '#64748b', solid: false, wall: true }], // tapis au mur : les talons le touchent en ATR
+  props: [{ k: 'box', x0: 2.4, x1: 2.7, z0: -0.9, z1: 0.9, h: 2.0, color: '#64748b', solid: false, wall: true }], // tapis au mur : les talons le touchent en ATR
   keys: chain(toLunge(), lungeToATR(), [KW(0, ATR), KW(0.25, { ...ATR, lean: 188, T: 190, th: -186, sn: -186 }, { label: 'Pieds contre le tapis au mur' })],
     hold([KW(0, {})], 2.4, { label: 'Tenir 3 secondes, regarder les mains' }), atrToLunge(), finish(0.4)),
   thumb: 2.0,
@@ -181,7 +180,8 @@ export const atrDosMur = () => ({
 
 /** ATR puis tomber à plat dos, corps gainé. */
 export const atrPlatDos = ({ impulsion = false } = {}) => ({
-  props: [{ k: 'box', x0: 0.15, x1: 2.3, z0: -0.7, z1: 0.7, h: 0.12, color: '#2563eb' }],
+  charge: 9, // réception à plat : grand choc court, réparti sur tout le dos
+  props: [{ k: 'box', at: impulsion ? 'land' : 'plant:handL', ref: 'wrL', dx: 0.32, x0: 0, x1: 2.2, z0: -0.7, z1: 0.7, h: 0.12, color: '#2563eb' }],
   keys: chain(
     toLunge(),
     impulsion
@@ -192,10 +192,11 @@ export const atrPlatDos = ({ impulsion = false } = {}) => ({
         KW(1.05, { ...ATR }, { land: true, plant: HANDS, label: 'Arriver en ATR, bras tendus, gainé' })]
       : lungeToATR(),
     [KW(0, ATR),
-      KW(0.45, { ...ATR, lean: 220, T: 220, th: -220, sn: -220, ar: up(220), fa: up(220), nk: -10 }, { label: 'Rester gainé : bras, dos, jambes alignés' }),
-      KW(0.75, { ...ATR, lean: 262, T: 262, th: -262, sn: -262, ar: up(262), fa: up(262), hf: 0, wr: 0, nk: 0 }, { plant: [], label: 'Arriver sur le dos d’un bloc' }),
-      KW(1.0, { ...ATR, lean: 270, T: 270, th: -270, sn: -270, ar: up(270), fa: up(270), hf: 0, wr: 0, nk: 0, an: 40 })],
-    hold([KW(0, {})], 0.7),
+      KW(0.5, { ...ATR, lean: 200, T: 200, th: -200, sn: -200, ar: up(200), fa: up(200), nk: 5 }, { label: 'Rester gainé : bras, dos, jambes alignés' }),
+      KW(0.9, { ...ATR, lean: 236, T: 236, th: -236, sn: -236, ar: up(236), fa: up(236), nk: 15 }),
+      KW(1.2, { ...ATR, lean: 264, T: 264, th: -264, sn: -264, ar: up(264), fa: up(264), hf: 0, wr: 0, nk: 10 }, { plant: [], label: 'Arriver sur le dos d’un bloc', garde: HANDS }),
+      KW(1.34, { ...ATR, lean: 270, T: 270, th: -270, sn: -270, ar: up(270), fa: up(270), hf: 0, wr: 0, nk: 0, an: 40 }, { sol: ['shR', 'shL', 'm2', 'l1', 'bt', 'heR', 'heL'] })],
+    hold([KW(0, {})], 0.8),
   ),
   thumb: 1.95,
 });

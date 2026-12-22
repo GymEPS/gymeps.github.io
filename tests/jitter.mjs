@@ -4,7 +4,8 @@
 //  - « flip » : un coude ou un genou dont le sens de pliage se retourne brutalement d'une image à l'autre ;
 //  - « tour » : un angle de pose qui fait plus de 200° entre deux images clés (membre qui tourne sur lui-même).
 import { animDef, ANIM_IDS } from '../js/anims/index.js';
-import { bakeDef, REST, CHANNELS } from '../js/engine/skeleton.js';
+import { REST, CHANNELS } from '../js/engine/skeleton.js';
+import { cuire } from './cuit.mjs';
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len = a => Math.hypot(a[0], a[1], a[2]);
@@ -16,7 +17,7 @@ const ids = process.argv.slice(2).length ? process.argv.slice(2) : ANIM_IDS;
 let total = 0;
 for (const id of ids) {
   const def = animDef(id);
-  const b = bakeDef(def);
+  const b = cuire(id);
   const F = b.frames;
   const issues = [];
   // sauts de position

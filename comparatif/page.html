@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Roulade avant : avant / après</title>
+<style>
+:root{--bg:#0b1020;--card:#121a30;--line:#25304f;--txt:#e6ebf7;--mut:#9fb0cf;--old:#f59e0b;--new:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,"Segoe UI",sans-serif}main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:28px;line-height:1.15;margin:0 0 4px}h2{font-size:21px;margin:34px 0 10px}p{margin:0 0 10px}.mut{color:var(--mut)}
+.scene{position:relative;background:radial-gradient(ellipse at 50% 20%,#1a2a4e,#0d152c 65%);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:10px}
+.scene canvas{display:block;width:100%;height:clamp(200px,31vh,300px);touch-action:pan-y;cursor:grab}
+.tag{position:absolute;left:12px;top:10px;font-weight:800;font-size:17px}.old .tag{color:var(--old)}.new .tag{color:var(--new)}.phase{position:absolute;left:12px;top:36px;font-size:15px;color:#cbd5e1;max-width:60%}
+.sol{position:absolute;right:12px;top:10px;text-align:right;font-size:14px}.sol b{display:block;font-size:15px}.ok{color:#4ade80}.ko{color:#fb7185}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 6px;position:sticky;bottom:0;background:var(--bg);padding:8px 0;z-index:2}
+button{font:700 16px system-ui;min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}button.on{background:#2563eb;border-color:#3b82f6}button:focus-visible,input:focus-visible{outline:3px solid #93c5fd}
+input[type=range]{flex:1 1 220px;height:48px;accent-color:#3b82f6}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}.duo h3{grid-column:1/-1;margin:0;font-size:18px}.duo figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.duo canvas{display:block;width:100%;height:auto}.duo figcaption{padding:10px 12px;font-size:15px}.duo figcaption b{display:block}.duo .o b{color:var(--old)}.duo .n b{color:var(--new)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}td:nth-child(2){color:var(--old);font-weight:700}td:nth-child(3){color:var(--new);font-weight:700}
+@media(max-width:560px){.phase{max-width:58%;font-size:13px}.duo figcaption{font-size:14px}}
+</style><main>
+<h1>Roulade avant : l’ancienne et la nouvelle</h1><p class="mut">Même personnage, même échelle, même dessin 3D. Seul le mouvement change. Fais glisser une scène pour tourner autour.</p>
+<div class="scene old"><canvas id="c0"></canvas><div class="tag">Avant (en ligne aujourd’hui)</div><div class="phase"></div><div class="sol"></div></div>
+<div class="scene new"><canvas id="c1"></canvas><div class="tag">Nouvelle (Opus 5.6)</div><div class="phase"></div><div class="sol"></div></div>
+<div class="bar"><button id="play">Pause</button><input id="t" type="range" min="0" max="1000" value="0" aria-label="Position dans le mouvement"><button data-s=".25">×¼</button><button data-s=".5" class="on">×½</button><button data-s="1">×1</button><button data-v="profil" class="on">Profil</button><button data-v="trois">3/4</button><button data-v="face">Face</button><button id="poids" class="on" aria-pressed="true">Poids du corps</button></div>
+<p class="mut">Boule : centre de gravité. Disque au sol : endroit où passe le poids, élan compris. <span class="ok">Vert</span> : il tombe sur un appui. <span class="ko">Rouge</span> : le corps tomberait, le geste est impossible en vrai.</p>
+<h2>Les 5 moments qui comptent</h2><div id="duos"></div>
+<h2>Les mesures</h2><p class="mut">Le même programme mesure les deux animations, à partir de la position des articulations.</p><div class="tw"><table><thead><tr><th>Ce qui est mesuré</th><th>Avant</th><th>Nouvelle</th></tr></thead><tbody id="tab"></tbody></table></div>
+</main><script type="module" src="./page.mjs"></script></html>

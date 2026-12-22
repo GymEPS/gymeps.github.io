@@ -3,12 +3,12 @@
 // hauteur des talons / orteils. Signale : buste penché de plus de 15° sans raison, jambes qui se croisent ou s'écartent
 // brusquement, appui qui décolle (aucun pied à moins de 2 cm du sol hors vol), bassin qui se promène.
 import { animDef } from '../js/anims/index.js';
-import { bakeDef } from '../js/engine/skeleton.js';
+import { cuire } from './cuit.mjs';
 
 const ids = process.argv.slice(2);
 const deg = r => (r * 180) / Math.PI;
 for (const id of ids) {
-  const b = bakeDef(animDef(id));
+  const b = cuire(id);
   const F = b.frames;
   let tiltMax = 0, tiltAt = 0, airMax = 0, airAt = 0, cross = [], ecartMin = 9, ecartMax = 0;
   const r0 = F[0].P.root;

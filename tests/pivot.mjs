@@ -1,11 +1,11 @@
 // Tours debout : node tests/pivot.mjs id t0 t1 — pendant la rotation (de t0 à t1), de combien chaque orteil posé
 // s'éloigne de sa position de départ (un pivot propre sur la demi-pointe ≈ quelques cm) et hauteur des orteils / talons.
 import { animDef } from '../js/anims/index.js';
-import { bakeDef } from '../js/engine/skeleton.js';
+import { cuire } from './cuit.mjs';
 
 const [id, a, z] = process.argv.slice(2);
 const t0 = +a, t1 = +z;
-const F = bakeDef(animDef(id)).frames.filter(f => f.t >= t0 && f.t <= t1);
+const F = cuire(id).frames.filter(f => f.t >= t0 && f.t <= t1);
 for (const k of ['toR', 'toL']) {
   const p0 = F[0].P[k];
   let d = 0, yMax = 0;

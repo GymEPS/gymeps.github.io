@@ -1,6 +1,6 @@
 // Famille des SAUTS.
 import { KW, chain } from './pose.js';
-import { ST, crouch, takeoff, landing, finish } from './blocks.js';
+import { ST, FEET, crouch, takeoff, landing, finish } from './blocks.js';
 
 /** Saut sur deux pieds : préparation, impulsion, position en l'air (air), réception. */
 function jump({ air, airLabel, flight = 0.5, dist = 0.1, yaw = 0, landO = {}, extra = [] }) {
@@ -13,6 +13,8 @@ function jump({ air, airLabel, flight = 0.5, dist = 0.1, yaw = 0, landO = {}, ex
   k.sort((a, b) => a.t - b.t);
   k.push({ ...KW(t0 + flight * 0.86, { ...ST, ar: 170, fa: 170, an: 40, ff: 0, yaw, ...landO.pre }), });
   k.push(...landing(t0 + flight, { yaw, ...landO.pose }));
+  // après un DEMI-tour, le gymnaste regarde l'autre côté : se pencher en avant = lean négatif (sinon il se cambre)
+  if (yaw % 360 === 180) for (const q of k) if (q.t > t0 + flight * 0.6 && q.c.lean) q.c.lean = -q.c.lean;
   return { keys: chain(k, finish(0.6, { yaw })), thumb: t0 + flight * 0.5 };
 }
 
@@ -88,12 +90,16 @@ export const grandJete = () => ({
 /** Saut ciseau : appel 1 pied, jambes tendues lancées l'une après l'autre à l'horizontale. */
 export const sautCiseau = () => ({
   keys: chain(
-    [KW(0, { ...ST, ar: 10, fa: 30 }, { label: 'Un pas d’élan' }),
-      KW(0.35, { ...ST, lean: 8, T: 8, thL: 30, snL: -20, thR: -20, snR: -40, ar: 40, fa: 60, sha: 50, fR: 0, anR: 40 }, { label: 'Appel sur un pied' }),
-      KW(0.55, { ...ST, lean: -4, T: 0, thR: 92, snR: 92, thL: 0, snL: 0, an: 55, ff: 0, ar: 90, fa: 90, sha: 80 }, { label: 'Lancer une jambe tendue à l’horizontale', fly: 0.35 }),
-      KW(0.75, { ...ST, lean: -6, T: -2, thR: 30, snR: 30, thL: 92, snL: 92, an: 55, ff: 0, ar: 90, fa: 90, sha: 80 }, { label: 'Puis l’autre, en ciseau' }),
-      KW(0.92, { ...ST, lean: 6, T: 6, thR: 5, snR: -5, thL: 60, snL: 50, anR: 10, fR: 1, ff: 0, ar: 95, fa: 95, sha: 80 }, { land: true, label: 'Réception sur la première jambe' })],
+    [KW(0, { ...ST, ar: 10, fa: 30 }, { label: 'Un pas d’élan', plant: FEET }),
+      KW(0.2, { ...ST, T: 2, thL: 34, snL: -14, ar: 15, fa: 40, sha: 30 }, { plant: ['footR'] }),
+      KW(0.44, { ...ST, lean: 6, T: 6, thL: 34, snL: -22, thR: -20, snR: -46, ar: 40, fa: 60, sha: 50, fR: 0, anR: 40 }, { label: 'Appel sur un pied', plant: ['footL'], garde: ['footR'] }),
+      KW(0.66, { ...ST, lean: 0, T: 0, thR: 82, snR: 82, thL: -6, snL: -6, an: 55, fL: 0, fR: 0, ar: 90, fa: 90, sha: 80 }, { label: 'Lancer une jambe tendue à l’horizontale', plant: [], fly: 0.4 }),
+      KW(0.8, { ...ST, lean: -4, T: 0, thR: 94, snR: 94, thL: 14, snL: 6, an: 55, ff: 0, ar: 90, fa: 90, sha: 80 }),
+      KW(0.93, { ...ST, lean: -4, T: 0, thR: 58, snR: 58, thL: 62, snL: 62, an: 55, ff: 0, ar: 90, fa: 90, sha: 80 }, { label: 'Puis l’autre, en ciseau' }),
+      KW(1.06, { ...ST, lean: -2, T: 0, thR: 20, snR: 20, thL: 92, snL: 92, an: 50, ff: 0, ar: 90, fa: 90, sha: 80 }),
+      KW(1.18, { ...ST, lean: 4, T: 5, thR: 8, snR: -4, thL: 74, snL: 70, anR: 10, fR: 1, fL: 0, anL: 50, ar: 95, fa: 95, sha: 80 }, { land: true, label: 'Réception sur la première jambe', plant: ['footR'] }),
+      KW(1.36, { ...ST, lean: 5, T: 8, thR: 22, snR: -14, thL: 36, snL: 24, ar: 100, fa: 100, sha: 70, anL: 30, fL: 0.4 })],
     finish(0.6),
   ),
-  thumb: 0.66,
+  thumb: 0.8,
 });

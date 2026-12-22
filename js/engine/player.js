@@ -1,6 +1,7 @@
 // Lecteur d'animation : lecture / pause, vitesse, angles de vue (ou rotation libre au doigt), décomposition (chronophotographie),
 // trajectoire du bassin, barre des phases. Un seul calcul (« cuisson ») par animation, gardé en cache.
 import { bakeDef as bake, frameAt, surfaceAt } from './skeleton.js';
+import { resultat } from './calcul.js';
 import { camera, fitCamera, drawScene, VIEWS } from './render.js';
 import { Stage3D, webglOK } from './render3d.js';
 
@@ -8,7 +9,8 @@ const GL = typeof document !== 'undefined' && webglOK();
 
 const cache = new Map();
 export function baked(id, def) {
-  if (!cache.has(id)) cache.set(id, bake(def));
+  const r = resultat(id); if (r) return r; // mouvement calculé à l'avance (outils/bio) ; sinon ancien calcul
+  if (!cache.has(id)) cache.set(id, def.frames ? def : bake(def));
   return cache.get(id);
 }
 
@@ -221,6 +223,7 @@ export class Player {
     const t = Math.min(this.t, b.T);
     const fr = frameAt(b, t);
     if (this.stage) {
+      if (b.props?.some(p => p.de !== undefined)) this.stage.propsGroup.children.forEach((m, i) => { const p = b.props[i]; m.visible = p.de === undefined || (t >= p.de && t <= p.a); }); // enchaînement : matériel de la figure en cours
       if (this.follow) {
         this.camX += (fr.P.root[0] - this.camX) * 0.12;
         if (!this.playing || this.scrub || Math.abs(fr.P.root[0] - this.camX) > 2.5 || this.t < 0.05) this.camX = fr.P.root[0];

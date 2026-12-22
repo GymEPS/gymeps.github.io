@@ -3,7 +3,7 @@
 // et descente du bassin dans les 0,3 s qui suivent (après, c’est le mouvement suivant : fente, appel…). Un amorti = PETITE flexion (Gabin, 03/12/2026) : genoux ≤ ~45°,
 // bassin qui descend de quelques cm. Au-delà : ⚠.
 import { animDef, ANIM_IDS } from '../js/anims/index.js';
-import { bakeDef } from '../js/engine/skeleton.js';
+import { cuire } from './cuit.mjs';
 
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ANIM_IDS;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -14,7 +14,7 @@ for (const id of ids) {
   try { def = animDef(id); } catch { continue; }
   const lands = def.keys.filter(k => k.land && !(k.plant || []).some(p => p.startsWith('hand')));
   if (!lands.length) continue;
-  const F = bakeDef(def).frames;
+  const F = cuire(id).frames;
   for (const k of lands) {
     const W = F.filter(f => f.t >= k.t - 0.001 && f.t <= k.t + 0.3);
     if (!W.length) continue;
